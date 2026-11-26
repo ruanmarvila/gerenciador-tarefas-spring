@@ -18,35 +18,35 @@ import jakarta.validation.Valid;
 @RequestMapping("/auth")
 public class AuthController {
 
-    private final AuthService authService;
+    private final AuthService service;
 
-    public AuthController(AuthService authService) {
-        this.authService = authService;
+    public AuthController(AuthService service) {
+        this.service = service;
     }
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@RequestBody @Valid UserCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.register(request));
     }
 
     @PostMapping("/login")
     public ResponseEntity<TokenResponse> login(@RequestBody @Valid LoginRequest request ) {
-        return ResponseEntity.ok(authService.login(request.email(), request.password()));
+        return ResponseEntity.ok(service.login(request.email(), request.password()));
     }
 
     @PostMapping("/refresh")
     public ResponseEntity<TokenResponse> refresh(@RequestBody @Valid RefreshTokenRequest request) {
-        return ResponseEntity.ok(authService.refresh(request));
+        return ResponseEntity.ok(service.refresh(request));
     }
 
     @PostMapping("/restore")
     public ResponseEntity<TokenResponse> restore(@RequestBody @Valid LoginRequest request) {
-        return ResponseEntity.ok(authService.restoreAndLogin(request.email(), request.password()));
+        return ResponseEntity.ok(service.restoreAndLogin(request.email(), request.password()));
     }
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestBody @Valid RefreshTokenRequest request) {
-        authService.logout(request);
+        service.logout(request);
         return ResponseEntity.noContent().build();
     }
 }

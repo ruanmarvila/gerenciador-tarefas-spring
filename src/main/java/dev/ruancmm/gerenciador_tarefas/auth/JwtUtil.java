@@ -23,7 +23,8 @@ public class JwtUtil {
 
     public JwtUtil(
         @Value("${jwt.secret}") String secret,
-        @Value("${jwt.access-expiration}") long accessExpiration) {
+        @Value("${jwt.access-expiration}") long accessExpiration
+    ) {
         this.key = Keys.hmacShaKeyFor(
             Decoders.BASE64.decode(secret)
         );

@@ -31,7 +31,7 @@ import jakarta.persistence.EntityManager;
 public class TaskRepositoryTest {
 
     @Autowired
-    private TaskRepository taskRepository;
+    private TaskRepository repository;
 
     @Autowired
     private UserRepository userRepository;
@@ -57,11 +57,11 @@ public class TaskRepositoryTest {
     void shouldFindDeletedTaskById() {
         Task task = new Task(user, "Study", "Spring Data");
         task.setDeletedAt(LocalDateTime.now());
-        taskRepository.save(task);
+        repository.save(task);
         em.flush();
         em.clear();
 
-        Optional<Task> result = taskRepository.findDeletedByIdAndUserId(task.getId(), user.getId());
+        Optional<Task> result = repository.findDeletedByIdAndUserId(task.getId(), user.getId());
 
         assertTrue(result.isPresent());
         assertEquals("Study", result.get().getTitle());
@@ -71,7 +71,7 @@ public class TaskRepositoryTest {
 
     @Test
     void shouldReturnEmptyWhenTaskDoesNotExist() {
-        Optional<Task> result = taskRepository.findDeletedByIdAndUserId(123L, 1L);
+        Optional<Task> result = repository.findDeletedByIdAndUserId(123L, 1L);
 
         assertTrue(result.isEmpty());
     }
@@ -81,9 +81,9 @@ public class TaskRepositoryTest {
         Task task = new Task(user, null, null);
         task.setDeletedAt(LocalDateTime.now());
 
-        taskRepository.save(task);
+        repository.save(task);
 
-        Optional<Task> result = taskRepository.findDeletedByIdAndUserId(
+        Optional<Task> result = repository.findDeletedByIdAndUserId(
             task.getId(), anotherUser.getId()
         );
 
@@ -95,11 +95,11 @@ public class TaskRepositoryTest {
         Task task = new Task(user, null, null);
         task.setDeletedAt(LocalDateTime.now());
 
-        taskRepository.save(task);
+        repository.save(task);
 
-        taskRepository.deleteAllDeletedByUserId(user.getId());
+        repository.deleteAllDeletedByUserId(user.getId());
 
-        Optional<Task> result = taskRepository.findDeletedByIdAndUserId(task.getId(), user.getId());
+        Optional<Task> result = repository.findDeletedByIdAndUserId(task.getId(), user.getId());
 
         assertTrue(result.isEmpty());
     }
@@ -109,11 +109,11 @@ public class TaskRepositoryTest {
         Task task = new Task(anotherUser, null, null);
         task.setDeletedAt(LocalDateTime.now());
 
-        taskRepository.save(task);
+        repository.save(task);
 
-        taskRepository.deleteAllDeletedByUserId(user.getId());
+        repository.deleteAllDeletedByUserId(user.getId());
 
-        Optional<Task> result = taskRepository.findDeletedByIdAndUserId(
+        Optional<Task> result = repository.findDeletedByIdAndUserId(
             task.getId(), anotherUser.getId()
         );
 
@@ -122,26 +122,26 @@ public class TaskRepositoryTest {
 
     @Test
     void shouldNotDeleteActiveTasks() {
-        Task task = taskRepository.save(new Task(user, "Active", null));
+        Task task = repository.save(new Task(user, "Active", null));
         em.flush();
 
-        taskRepository.deleteAllDeletedByUserId(user.getId());
+        repository.deleteAllDeletedByUserId(user.getId());
         em.clear();
 
-        assertTrue(taskRepository.findById(task.getId()).isPresent());
+        assertTrue(repository.findById(task.getId()).isPresent());
     }
 
     @Test
     void shouldSoftDeleteInsteadOfRemovingTheRow() {
-        Task task = taskRepository.save(new Task(user, "To delete", null));
+        Task task = repository.save(new Task(user, "To delete", null));
         em.flush();
 
-        taskRepository.delete(task);
+        repository.delete(task);
         em.flush();
         em.clear();
 
-        assertTrue(taskRepository.findById(task.getId()).isEmpty());
-        assertTrue(taskRepository.findDeletedByIdAndUserId(task.getId(), user.getId()).isPresent());
+        assertTrue(repository.findById(task.getId()).isEmpty());
+        assertTrue(repository.findDeletedByIdAndUserId(task.getId(), user.getId()).isPresent());
     }
 
     @Test
@@ -149,11 +149,11 @@ public class TaskRepositoryTest {
         Task userTask = new Task(user, "User task", null);
         Task anotherUserTask = new Task(anotherUser, "Another task", null);
 
-        taskRepository.saveAll(List.of(userTask, anotherUserTask));
+        repository.saveAll(List.of(userTask, anotherUserTask));
 
         TaskFilterRequest filter = new TaskFilterRequest(null, null, null);
 
-        List<Task> result = taskRepository.findAll(TaskSpecification.withFilter(filter, user.getId()));
+        List<Task> result = repository.findAll(TaskSpecification.withFilter(filter, user.getId()));
 
         assertEquals(1, result.size());
         assertEquals(user.getId(), result.get(0).getUser().getId());
@@ -164,11 +164,11 @@ public class TaskRepositoryTest {
         Task task1 = new Task(user, "Study Java", null);
         Task task2 = new Task(user, "Watch Anime", null);
 
-        taskRepository.saveAll(List.of(task1, task2));
+        repository.saveAll(List.of(task1, task2));
 
         TaskFilterRequest filter = new TaskFilterRequest("Jav", null, null);
 
-        List<Task> result = taskRepository.findAll(TaskSpecification.withFilter(filter, user.getId()));
+        List<Task> result = repository.findAll(TaskSpecification.withFilter(filter, user.getId()));
 
         assertEquals(1, result.size());
         assertEquals(task1.getTitle(), result.get(0).getTitle());
@@ -179,11 +179,11 @@ public class TaskRepositoryTest {
         Task task1 = new Task(user, null, "watch a video about the Korean war");
         Task task2 = new Task(user, null, "to go vote in the election");
 
-        taskRepository.saveAll(List.of(task1, task2));
+        repository.saveAll(List.of(task1, task2));
 
         TaskFilterRequest filter = new TaskFilterRequest(null, "Korea", null);
 
-        List<Task> result = taskRepository.findAll(TaskSpecification.withFilter(filter, user.getId()));
+        List<Task> result = repository.findAll(TaskSpecification.withFilter(filter, user.getId()));
 
         assertEquals(1, result.size());
         assertEquals(task1.getDescription(), result.get(0).getDescription());
@@ -196,11 +196,11 @@ public class TaskRepositoryTest {
 
         task2.setStatus(TaskStatus.DONE);
 
-        taskRepository.saveAll(List.of(task1, task2));
+        repository.saveAll(List.of(task1, task2));
 
         TaskFilterRequest filter = new TaskFilterRequest(null, null, TaskStatus.DONE);
 
-        List<Task> result = taskRepository.findAll(TaskSpecification.withFilter(filter, user.getId()));
+        List<Task> result = repository.findAll(TaskSpecification.withFilter(filter, user.getId()));
 
         assertEquals(1, result.size());
         assertEquals(task2.getStatus(), result.get(0).getStatus());
@@ -211,11 +211,11 @@ public class TaskRepositoryTest {
         Task active = new Task(user, "Active", null);
         Task deleted = new Task(user, "Deleted", null);
         deleted.setDeletedAt(LocalDateTime.now());
-        taskRepository.saveAll(List.of(active, deleted));
+        repository.saveAll(List.of(active, deleted));
         em.flush();
         em.clear();
 
-        List<Task> result = taskRepository.findAll(
+        List<Task> result = repository.findAll(
             TaskSpecification.withFilter(new TaskFilterRequest(null, null, null), user.getId()));
 
         assertEquals(1, result.size());
@@ -229,11 +229,11 @@ public class TaskRepositoryTest {
 
         task2.setDeletedAt(LocalDateTime.now());
 
-        taskRepository.saveAll(List.of(task1, task2));
+        repository.saveAll(List.of(task1, task2));
 
         Pageable pageable = PageRequest.of(0, 10);
 
-        Page<Task> result = taskRepository.findAllDeletedByUserId(user.getId(), pageable);
+        Page<Task> result = repository.findAllDeletedByUserId(user.getId(), pageable);
 
         assertEquals(1, result.getNumberOfElements());
 
@@ -252,14 +252,14 @@ public class TaskRepositoryTest {
         task2.setDeletedAt(LocalDateTime.now().minusDays(5));
         task3.setDeletedAt(LocalDateTime.now().minusDays(40));
 
-        taskRepository.saveAll(List.of(task1, task2, task3));
+        repository.saveAll(List.of(task1, task2, task3));
 
-        int removed = taskRepository.purgeTrash(LocalDateTime.now().minusDays(30));
+        int removed = repository.purgeTrash(LocalDateTime.now().minusDays(30));
         em.flush();
         em.clear();
 
         assertEquals(1, removed);
-        assertEquals(1, taskRepository.findAll().size());
+        assertEquals(1, repository.findAll().size());
         assertEquals(1, count());
     }
 

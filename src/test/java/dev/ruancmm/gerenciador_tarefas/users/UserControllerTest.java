@@ -36,13 +36,13 @@ public class UserControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private UserService userService;
+    private UserService service;
 
     @MockitoBean 
     private JwtUtil jwtUtil;
 
     @MockitoBean
-    private UserRepository userRepository;
+    private UserRepository repository;
 
     private final User mockUser = new User("Test", "test@test.com", "testtest");
 
@@ -64,7 +64,7 @@ public class UserControllerTest {
     void shouldUpdateUser() throws Exception {
         UserResponse response = new UserResponse(1L, "Ana", "ana@gmail.com");
 
-        when(userService.update(any(UserUpdateRequest.class), eq(mockUser)))
+        when(service.update(any(UserUpdateRequest.class), eq(mockUser)))
             .thenReturn(response);
 
         mockMvc.perform(patch("/users/me")
@@ -80,7 +80,7 @@ public class UserControllerTest {
             .andExpect(jsonPath("$.name").value("Ana"))
             .andExpect(jsonPath("$.email").value("ana@gmail.com"));
         
-        verify(userService).update(any(UserUpdateRequest.class), eq(mockUser));
+        verify(service).update(any(UserUpdateRequest.class), eq(mockUser));
     }
 
     @Test
@@ -111,13 +111,13 @@ public class UserControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("message").value("password successfully updated"));
         
-        verify(userService).updatePassword(any(UserUpdatePasswordRequest.class), eq(mockUser));
+        verify(service).updatePassword(any(UserUpdatePasswordRequest.class), eq(mockUser));
     }
 
     @Test
     void shouldReturn400WhenNewPasswordEqualsCurrent() throws Exception {
         doThrow(new PasswordReuseException())
-            .when(userService).updatePassword(any(UserUpdatePasswordRequest.class), eq(mockUser));
+            .when(service).updatePassword(any(UserUpdatePasswordRequest.class), eq(mockUser));
 
         mockMvc.perform(patch("/users/me/password")
             .with(user(mockUser))
@@ -139,6 +139,6 @@ public class UserControllerTest {
         .andExpect(jsonPath("message")
             .value("Account deletion started. You have 30 days to cancel the deletion"));
         
-        verify(userService).delete(mockUser);
+        verify(service).delete(mockUser);
     }
 }

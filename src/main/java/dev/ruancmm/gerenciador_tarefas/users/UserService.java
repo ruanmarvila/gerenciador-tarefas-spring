@@ -19,24 +19,28 @@ import dev.ruancmm.gerenciador_tarefas.users.exception.PasswordReuseException;
 @Service
 public class UserService {
 
-    private final UserRepository userRepository;
+    private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshService;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, RefreshTokenService refreshService) {
-        this.userRepository = userRepository;
+    public UserService(
+        UserRepository repository, 
+        PasswordEncoder passwordEncoder, 
+        RefreshTokenService refreshService
+    ) {
+        this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.refreshService = refreshService;
     }
 
     public UserResponse create(UserCreateRequest request) {
-        if (userRepository.existsByEmail(request.email())) {
+        if (repository.existsByEmail(request.email())) {
             throw new EmailAlreadyExistsException();
         }
 
         String hashedPassword = passwordEncoder.encode(request.password());
         User user = new User(request.name(), request.email(), hashedPassword);
-        return UserResponse.fromEntity(userRepository.save(user));
+        return UserResponse.fromEntity(repository.save(user));
     }
 
     public UserResponse update(UserUpdateRequest request, User currentUser) {
@@ -44,11 +48,11 @@ public class UserService {
             currentUser.setName(request.name());
         }
 
-        if (request.email() != null && !userRepository.existsByEmail(request.email())) {
+        if (request.email() != null && !repository.existsByEmail(request.email())) {
             currentUser.setEmail(request.email());
         }
 
-        return UserResponse.fromEntity(userRepository.save(currentUser));
+        return UserResponse.fromEntity(repository.save(currentUser));
     }
 
     @Audited(action = "PASSWORD_CHANGE")
@@ -64,7 +68,7 @@ public class UserService {
 
         String newHashedPassword = passwordEncoder.encode(request.newPassword());
         currentUser.setPassword(newHashedPassword);
-        userRepository.save(currentUser);
+        repository.save(currentUser);
 
         refreshService.revokeAllForUser(currentUser.getId());
     }
@@ -72,13 +76,13 @@ public class UserService {
     @Audited(action = "ACCOUNT_DELETE")
     @Transactional
     public void delete(User currentUser) {
-        userRepository.delete(currentUser);
+        repository.delete(currentUser);
         refreshService.revokeAllForUser(currentUser.getId());
     }
 
     @Transactional
     int purgeExpiredAccounts() {
         LocalDateTime limit = LocalDateTime.now().minusDays(30);
-        return userRepository.deleteExpired(limit);
+        return repository.deleteExpired(limit);
     }
 }

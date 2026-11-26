@@ -41,10 +41,10 @@ import dev.ruancmm.gerenciador_tarefas.users.User;
 public class TaskServiceTest {
 
     @Mock
-    private TaskRepository taskRepository;
+    private TaskRepository repository;
 
     @InjectMocks
-    private TaskService taskService;
+    private TaskService service;
 
     private User currentUser;
 
@@ -62,14 +62,14 @@ public class TaskServiceTest {
         Task task = new Task(currentUser, "Test", "Testing");
         task.setId(1L);
 
-        when(taskRepository.save(any(Task.class)))
+        when(repository.save(any(Task.class)))
             .thenReturn(task);
 
-        TaskResponse result = taskService.create(request, currentUser);
+        TaskResponse result = service.create(request, currentUser);
 
         assertEquals(response, result);
 
-        verify(taskRepository).save(any(Task.class));
+        verify(repository).save(any(Task.class));
     }
 
     @Test
@@ -80,15 +80,15 @@ public class TaskServiceTest {
         Task task = new Task(currentUser, "Study Spring", "Finish tests");
         Page<Task> taskPage = new PageImpl<>(List.of(task));
 
-        when(taskRepository.findAll(ArgumentMatchers.<Specification<Task>>any(), eq(pageable)))
+        when(repository.findAll(ArgumentMatchers.<Specification<Task>>any(), eq(pageable)))
             .thenReturn(taskPage);
 
-        Page<TaskResponse> result = taskService.list(filter, pageable, currentUser.getId());
+        Page<TaskResponse> result = service.list(filter, pageable, currentUser.getId());
 
         assertEquals(1, result.getTotalElements());
         assertEquals("Study Spring", result.getContent().get(0).title());
 
-        verify(taskRepository).findAll(ArgumentMatchers.<Specification<Task>>any(), eq(pageable));
+        verify(repository).findAll(ArgumentMatchers.<Specification<Task>>any(), eq(pageable));
     }
 
     @Test
@@ -100,15 +100,15 @@ public class TaskServiceTest {
 
         Page<Task> taskPage = new PageImpl<>(List.of(task));
 
-        when(taskRepository.findAllDeletedByUserId(any(), eq(pageable)))
+        when(repository.findAllDeletedByUserId(any(), eq(pageable)))
             .thenReturn(taskPage);
 
-        Page<TaskResponse> result = taskService.listDeleted(pageable, currentUser.getId());
+        Page<TaskResponse> result = service.listDeleted(pageable, currentUser.getId());
 
         assertEquals(1, result.getTotalElements());
         assertEquals("Deleted Task", result.getContent().get(0).title());
 
-        verify(taskRepository).findAllDeletedByUserId(any(), eq(pageable));
+        verify(repository).findAllDeletedByUserId(any(), eq(pageable));
     }
 
     @Test
@@ -117,24 +117,24 @@ public class TaskServiceTest {
         task.setId(1L);
         TaskResponse response = new TaskResponse(1L, "Test Task", "...", TaskStatus.TODO);
 
-        when(taskRepository.findByIdAndUserId(any(), any()))
+        when(repository.findByIdAndUserId(any(), any()))
             .thenReturn(Optional.of(task));
         
-        TaskResponse result = taskService.getById(1L, currentUser);
+        TaskResponse result = service.getById(1L, currentUser);
 
         assertEquals(response, result);
 
-        verify(taskRepository).findByIdAndUserId(any(), any());
+        verify(repository).findByIdAndUserId(any(), any());
     }
 
     @Test
     void shouldRejectWhenTaskNotFound() {
-        when(taskRepository.findByIdAndUserId(any(), any()))
+        when(repository.findByIdAndUserId(any(), any()))
             .thenThrow(new TaskNotFoundException());
         
         assertThrows(
             TaskNotFoundException.class,
-            () -> taskService.getById(1L, currentUser)
+            () -> service.getById(1L, currentUser)
         );
     }
 
@@ -148,17 +148,17 @@ public class TaskServiceTest {
         Task task = new Task(currentUser, "Old title", "Old description");
         task.setId(1L);
 
-        when(taskRepository.findByIdAndUserId(any(), any()))
+        when(repository.findByIdAndUserId(any(), any()))
             .thenReturn(Optional.of(task));
 
-        when(taskRepository.save(any(Task.class)))
+        when(repository.save(any(Task.class)))
             .thenReturn(task);
         
-        TaskResponse result = taskService.update(request, 1L, currentUser);
+        TaskResponse result = service.update(request, 1L, currentUser);
 
         assertEquals(response, result);
 
-        verify(taskRepository).save(argThat(savedTask -> 
+        verify(repository).save(argThat(savedTask -> 
             savedTask.getTitle().equals(request.title()) &&
             savedTask.getDescription().equals(request.description()) &&
             savedTask.getStatus() == request.status()
@@ -175,13 +175,13 @@ public class TaskServiceTest {
         Task task = new Task(currentUser, "Old title", "Old description");
         task.setId(1L);
 
-        when(taskRepository.findByIdAndUserId(any(), any()))
+        when(repository.findByIdAndUserId(any(), any()))
             .thenReturn(Optional.of(task));
 
-        when(taskRepository.save(any(Task.class)))
+        when(repository.save(any(Task.class)))
             .thenReturn(task);
         
-        TaskResponse result = taskService.update(request, 1L, currentUser);
+        TaskResponse result = service.update(request, 1L, currentUser);
 
         assertEquals(response, result);
         assertEquals("Old title", task.getTitle());
@@ -199,13 +199,13 @@ public class TaskServiceTest {
         Task task = new Task(currentUser, "Old title", "Old description");
         task.setId(1L);
 
-        when(taskRepository.findByIdAndUserId(any(), any()))
+        when(repository.findByIdAndUserId(any(), any()))
             .thenReturn(Optional.of(task));
 
-        when(taskRepository.save(any(Task.class)))
+        when(repository.save(any(Task.class)))
             .thenReturn(task);
         
-        TaskResponse result = taskService.update(request, 1L, currentUser);
+        TaskResponse result = service.update(request, 1L, currentUser);
 
         assertEquals(response, result);
         assertEquals("New title", task.getTitle());
@@ -221,13 +221,13 @@ public class TaskServiceTest {
         Task task = new Task(currentUser, "Old title", "Old description");
         task.setId(1L);
 
-        when(taskRepository.findByIdAndUserId(any(), any()))
+        when(repository.findByIdAndUserId(any(), any()))
             .thenReturn(Optional.of(task));
 
-        when(taskRepository.save(any(Task.class)))
+        when(repository.save(any(Task.class)))
             .thenReturn(task);
         
-        TaskResponse result = taskService.update(request, 1L, currentUser);
+        TaskResponse result = service.update(request, 1L, currentUser);
 
         assertEquals(response, result);
         assertEquals("New title", task.getTitle());
@@ -239,12 +239,12 @@ public class TaskServiceTest {
     void shouldRejectUpdateWhenTaskNotFound() {
         TaskUpdateRequest request = new TaskUpdateRequest("Title", "Description", TaskStatus.DONE);
 
-        when(taskRepository.findByIdAndUserId(any(), any()))
+        when(repository.findByIdAndUserId(any(), any()))
             .thenReturn(Optional.empty());
         
         assertThrows(
             TaskNotFoundException.class,
-            () -> taskService.update(request, 1L, currentUser)
+            () -> service.update(request, 1L, currentUser)
         );
     }
 
@@ -255,10 +255,10 @@ public class TaskServiceTest {
         task.setDeletedAt(LocalDateTime.now());
         TaskResponse response = new TaskResponse(1L, "Restored", "description", TaskStatus.TODO);
 
-        when(taskRepository.findDeletedByIdAndUserId(any(), any()))
+        when(repository.findDeletedByIdAndUserId(any(), any()))
             .thenReturn(Optional.of(task));
 
-        TaskResponse result = taskService.restore(1L, currentUser);
+        TaskResponse result = service.restore(1L, currentUser);
 
         assertNull(task.getDeletedAt());
         assertEquals(response, result);
@@ -267,12 +267,12 @@ public class TaskServiceTest {
     @Test
     void shouldRejectRestoreWhenTaskNotFound() {
 
-        when(taskRepository.findDeletedByIdAndUserId(any(), any()))
+        when(repository.findDeletedByIdAndUserId(any(), any()))
             .thenReturn(Optional.empty());
         
         assertThrows(
             TaskNotFoundException.class,
-            () -> taskService.restore(1L, currentUser)
+            () -> service.restore(1L, currentUser)
         );
     }
 
@@ -280,29 +280,29 @@ public class TaskServiceTest {
     void shouldDeleteTask() {
         Task task = new Task(currentUser, null, null);
 
-        when(taskRepository.findByIdAndUserId(any(), any()))
+        when(repository.findByIdAndUserId(any(), any()))
             .thenReturn(Optional.of(task));
         
-        taskService.delete(1L, currentUser);
+        service.delete(1L, currentUser);
 
-        verify(taskRepository).delete(task);
+        verify(repository).delete(task);
     }
 
     @Test
     void shouldRejectDeleteWhenTaskNotFound() {
-        when(taskRepository.findByIdAndUserId(any(), any()))
+        when(repository.findByIdAndUserId(any(), any()))
             .thenReturn(Optional.empty());
         
         assertThrows(
             TaskNotFoundException.class,
-            () -> taskService.delete(1L, currentUser)
+            () -> service.delete(1L, currentUser)
         );
     }
 
     @Test
     void shouldDeleteAllDeletedTasks() {
-        taskService.emptyTrash(currentUser.getId());
+        service.emptyTrash(currentUser.getId());
 
-        verify(taskRepository).deleteAllDeletedByUserId(currentUser.getId());
+        verify(repository).deleteAllDeletedByUserId(currentUser.getId());
     }
 }

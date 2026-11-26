@@ -46,7 +46,7 @@ public class TaskControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean 
-    private TaskService taskService;
+    private TaskService service;
 
     @MockitoBean 
     private JwtUtil jwtUtil;
@@ -62,7 +62,7 @@ public class TaskControllerTest {
             1L, "Study Spring", "Finish tests", TaskStatus.IN_PROGRESS
         );
 
-        when(taskService.create(any(TaskCreateRequest.class), eq(mockUser)))
+        when(service.create(any(TaskCreateRequest.class), eq(mockUser)))
             .thenReturn(response);
         
         mockMvc.perform(post("/tasks")
@@ -79,7 +79,7 @@ public class TaskControllerTest {
             .andExpect(jsonPath("$.description").value("Finish tests"))
             .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
         
-        verify(taskService).create(any(TaskCreateRequest.class), eq(mockUser));
+        verify(service).create(any(TaskCreateRequest.class), eq(mockUser));
     }
 
     @Test
@@ -104,7 +104,7 @@ public class TaskControllerTest {
         );
         Page<TaskResponse> taskResponsePage = new PageImpl<>(List.of(response), pageable, 1);
 
-        when(taskService.list(any(TaskFilterRequest.class), any(Pageable.class), any()))
+        when(service.list(any(TaskFilterRequest.class), any(Pageable.class), any()))
             .thenReturn(taskResponsePage);
         
         mockMvc.perform(get("/tasks")
@@ -123,7 +123,7 @@ public class TaskControllerTest {
         .andExpect(jsonPath("$.page.size").value(10))
         .andExpect(jsonPath("$.page.number").value(0));
         
-        verify(taskService).list(any(TaskFilterRequest.class), any(Pageable.class), any());
+        verify(service).list(any(TaskFilterRequest.class), any(Pageable.class), any());
     }
 
     @Test
@@ -135,7 +135,7 @@ public class TaskControllerTest {
         );
         Page<TaskResponse> taskResponsePage = new PageImpl<>(List.of(response), pageable, 1);
 
-        when(taskService.listDeleted(any(Pageable.class), any()))
+        when(service.listDeleted(any(Pageable.class), any()))
             .thenReturn(taskResponsePage);
         
         mockMvc.perform(get("/tasks/trash")
@@ -154,14 +154,14 @@ public class TaskControllerTest {
         .andExpect(jsonPath("$.page.size").value(10))
         .andExpect(jsonPath("$.page.number").value(0));
         
-        verify(taskService).listDeleted(any(Pageable.class), any());
+        verify(service).listDeleted(any(Pageable.class), any());
     }
 
     @Test
     void shouldGetTask() throws Exception {
         TaskResponse response = new TaskResponse(1L, "Test", "testing", TaskStatus.IN_PROGRESS);
 
-        when(taskService.getById(eq(1L), eq(mockUser)))
+        when(service.getById(eq(1L), eq(mockUser)))
             .thenReturn(response);
         
         mockMvc.perform(get("/tasks/{id}", 1L)
@@ -175,7 +175,7 @@ public class TaskControllerTest {
     @Test
     void shouldReturn404WhenUserIsNotAllowed() throws Exception {
         doThrow(new TaskNotFoundException())
-            .when(taskService).getById(eq(1L), eq(mockUser));
+            .when(service).getById(eq(1L), eq(mockUser));
         
         mockMvc.perform(get("/tasks/{id}", 1L)
             .with(user(mockUser)))
@@ -188,7 +188,7 @@ public class TaskControllerTest {
     @Test
     void shouldReturn404WhenTaskNotFound() throws Exception {
         doThrow(new TaskNotFoundException())
-            .when(taskService).getById(eq(1L), eq(mockUser));
+            .when(service).getById(eq(1L), eq(mockUser));
         
         mockMvc.perform(get("/tasks/{id}", 1L)
             .with(user(mockUser)))
@@ -202,7 +202,7 @@ public class TaskControllerTest {
     void shouldUpdateTask() throws Exception {
         TaskResponse response = new TaskResponse(1L, "New Title", "New Description", TaskStatus.DONE);
 
-        when(taskService.update(any(TaskUpdateRequest.class), eq(1L), eq(mockUser)))
+        when(service.update(any(TaskUpdateRequest.class), eq(1L), eq(mockUser)))
             .thenReturn(response);
         
         mockMvc.perform(patch("/tasks/{id}", 1L)
@@ -220,13 +220,13 @@ public class TaskControllerTest {
             .andExpect(jsonPath("$.description").value("New Description"))
             .andExpect(jsonPath("$.status").value("DONE"));
         
-            verify(taskService).update(any(TaskUpdateRequest.class), eq(1L), eq(mockUser));
+            verify(service).update(any(TaskUpdateRequest.class), eq(1L), eq(mockUser));
     }
 
     @Test
     void shouldReturn404WhenUserIsNotAllowedToUpdateTask() throws Exception {
         doThrow(new TaskNotFoundException())
-            .when(taskService).update(any(TaskUpdateRequest.class), eq(1L), eq(mockUser));
+            .when(service).update(any(TaskUpdateRequest.class), eq(1L), eq(mockUser));
 
         mockMvc.perform(patch("/tasks/{id}", 1L)
             .with(user(mockUser))
@@ -244,7 +244,7 @@ public class TaskControllerTest {
     @Test
     void shouldReturn404WhenTaskNotFoundOnUpdate() throws Exception {
         doThrow(new TaskNotFoundException())
-            .when(taskService).update(any(TaskUpdateRequest.class), eq(1L), eq(mockUser));
+            .when(service).update(any(TaskUpdateRequest.class), eq(1L), eq(mockUser));
 
         mockMvc.perform(patch("/tasks/{id}", 1L)
             .with(user(mockUser))
@@ -280,13 +280,13 @@ public class TaskControllerTest {
             .with(user(mockUser)))
         .andExpect(status().isNoContent());
 
-        verify(taskService).delete(eq(1L), eq(mockUser));
+        verify(service).delete(eq(1L), eq(mockUser));
     }
 
     @Test
     void shouldReturn404WhenUserIsNotAllowedToDeleteTask() throws Exception {
         doThrow(new TaskNotFoundException())
-            .when(taskService).delete(eq(1L), eq(mockUser));
+            .when(service).delete(eq(1L), eq(mockUser));
 
         mockMvc.perform(delete("/tasks/{id}", 1L)
             .with(user(mockUser)))
@@ -296,7 +296,7 @@ public class TaskControllerTest {
     @Test
     void shouldReturn404WhenTaskNotFoundOnDelete() throws Exception {
         doThrow(new TaskNotFoundException())
-            .when(taskService).delete(eq(1L), eq(mockUser));
+            .when(service).delete(eq(1L), eq(mockUser));
         
         mockMvc.perform(delete("/tasks/{id}", 1L)
             .with(user(mockUser)))
@@ -307,7 +307,7 @@ public class TaskControllerTest {
     void shouldRestoretask() throws Exception {
         TaskResponse response = new TaskResponse(1L, "Restored", "restore a task", TaskStatus.TODO);
 
-        when(taskService.restore(eq(1L), eq(mockUser)))
+        when(service.restore(eq(1L), eq(mockUser)))
             .thenReturn(response);
         
         mockMvc.perform(post("/tasks/{id}/restore", 1L)
@@ -317,13 +317,13 @@ public class TaskControllerTest {
         .andExpect(jsonPath("$.description").value("restore a task"))
         .andExpect(jsonPath("$.status").value("TODO"));
 
-        verify(taskService).restore(eq(1L), eq(mockUser));
+        verify(service).restore(eq(1L), eq(mockUser));
     }
 
     @Test
     void shouldReturn404WhenUserIsNotAllowedToRestoreTask() throws Exception {
         doThrow(new TaskNotFoundException())
-            .when(taskService).restore(eq(1L), eq(mockUser));
+            .when(service).restore(eq(1L), eq(mockUser));
 
         mockMvc.perform(post("/tasks/{id}/restore", 1L)
             .with(user(mockUser)))
@@ -333,7 +333,7 @@ public class TaskControllerTest {
     @Test
     void shouldReturn404WhenTaskNotFoundOnRestore() throws Exception {
         doThrow(new TaskNotFoundException())
-            .when(taskService).restore(eq(1L), eq(mockUser));
+            .when(service).restore(eq(1L), eq(mockUser));
 
         mockMvc.perform(post("/tasks/{id}/restore", 1L)
             .with(user(mockUser)))
@@ -346,6 +346,6 @@ public class TaskControllerTest {
             .with(user(mockUser)))
         .andExpect(status().isNoContent());
 
-        verify(taskService).emptyTrash(any());
+        verify(service).emptyTrash(any());
     }
 }

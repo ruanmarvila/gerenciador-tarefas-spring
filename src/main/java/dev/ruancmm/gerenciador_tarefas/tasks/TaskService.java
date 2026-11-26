@@ -22,37 +22,37 @@ import dev.ruancmm.gerenciador_tarefas.users.User;
 public class TaskService {
 
     private static final Set<String> SORTABLE_FIELDS = Set.of("createdAt", "updatedAt", "title");
-    private final TaskRepository taskRepository;
+    private final TaskRepository repository;
 
-    public TaskService(TaskRepository taskRepository) {
-        this.taskRepository = taskRepository;
+    public TaskService(TaskRepository repository) {
+        this.repository = repository;
     }
 
     public TaskResponse create(TaskCreateRequest request, User currentUser) {
         Task task = new Task(currentUser, request.title(), request.description());
-        return TaskResponse.fromEntity(taskRepository.save(task));
+        return TaskResponse.fromEntity(repository.save(task));
     }
 
     public Page<TaskResponse> list(TaskFilterRequest filter, Pageable pageable, Long userId) {
         validateSort(pageable);
-        return taskRepository.findAll(TaskSpecification.withFilter(filter, userId), pageable)
+        return repository.findAll(TaskSpecification.withFilter(filter, userId), pageable)
             .map(TaskResponse::fromEntity);
     }
 
     public Page<TaskResponse> listDeleted(Pageable pageable, Long userId) {
         validateSort(pageable);
-        return taskRepository.findAllDeletedByUserId(userId, pageable)
+        return repository.findAllDeletedByUserId(userId, pageable)
             .map(TaskResponse::fromEntity);
     }
 
     public TaskResponse getById(Long id, User currentUser) {
-        return taskRepository.findByIdAndUserId(id, currentUser.getId())
+        return repository.findByIdAndUserId(id, currentUser.getId())
             .map(TaskResponse::fromEntity)
             .orElseThrow(TaskNotFoundException::new);
     }
 
     public TaskResponse update(TaskUpdateRequest request, Long id, User currentUser) {
-        Task task = taskRepository.findByIdAndUserId(id, currentUser.getId())
+        Task task = repository.findByIdAndUserId(id, currentUser.getId())
             .orElseThrow(TaskNotFoundException::new);
 
         if (request.title() != null && !request.title().isBlank()) {
@@ -67,12 +67,12 @@ public class TaskService {
             task.setStatus(request.status());
         }
 
-        return TaskResponse.fromEntity(taskRepository.save(task));
+        return TaskResponse.fromEntity(repository.save(task));
     }
 
     @Transactional
     public TaskResponse restore(Long id, User currentUser) {
-        Task task = taskRepository.findDeletedByIdAndUserId(id, currentUser.getId())
+        Task task = repository.findDeletedByIdAndUserId(id, currentUser.getId())
             .orElseThrow(TaskNotFoundException::new);
 
         task.setDeletedAt(null);
@@ -80,22 +80,22 @@ public class TaskService {
     }
 
     public void delete(Long id, User currentUser) {
-        Task task = taskRepository.findByIdAndUserId(id, currentUser.getId())
+        Task task = repository.findByIdAndUserId(id, currentUser.getId())
             .orElseThrow(TaskNotFoundException::new);
 
-        taskRepository.delete(task);
+        repository.delete(task);
     }
 
     @Audited(action = "TRASH_EMPTY")
     @Transactional
     public void emptyTrash(Long userId) {
-        taskRepository.deleteAllDeletedByUserId(userId);
+        repository.deleteAllDeletedByUserId(userId);
     }
 
     @Transactional
     public int purgeExpiredTrash() {
         LocalDateTime limit = LocalDateTime.now().minusDays(30);
-        return taskRepository.purgeTrash(limit);
+        return repository.purgeTrash(limit);
     }
 
     private void validateSort(Pageable pageable) {

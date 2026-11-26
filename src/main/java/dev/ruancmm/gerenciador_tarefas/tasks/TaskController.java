@@ -28,33 +28,36 @@ import jakarta.validation.Valid;
 @SecurityRequirement(name = "bearerAuth")
 public class TaskController {
 
-    private final TaskService taskService;
+    private final TaskService service;
 
-    public TaskController(TaskService taskService) {
-        this.taskService = taskService;
+    public TaskController(TaskService service) {
+        this.service = service;
     }
 
     @PostMapping
-    public ResponseEntity<TaskResponse> create(@RequestBody TaskCreateRequest request, @AuthenticationPrincipal User user) {
-        TaskResponse task = taskService.create(request, user);
+    public ResponseEntity<TaskResponse> create(
+        @RequestBody TaskCreateRequest request, 
+        @AuthenticationPrincipal User currentUser
+    ) {
+        TaskResponse task = service.create(request, currentUser);
         return ResponseEntity.status(HttpStatus.CREATED).body(task);
     }
 
     @GetMapping
     public PagedModel<TaskResponse> list(
         @ParameterObject TaskFilterRequest filter, 
-        @ParameterObject  Pageable pageable, 
-        @AuthenticationPrincipal User user
+        @ParameterObject Pageable pageable, 
+        @AuthenticationPrincipal User currentUser
     ) {
-        return new PagedModel<>(taskService.list(filter, pageable, user.getId()));
+        return new PagedModel<>(service.list(filter, pageable, currentUser.getId()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<TaskResponse> get(
         @PathVariable Long id,
-        @AuthenticationPrincipal User user
+        @AuthenticationPrincipal User currentUser
     ) {
-        TaskResponse task = taskService.getById(id, user);
+        TaskResponse task = service.getById(id, currentUser);
         return ResponseEntity.ok(task);
     }
 
@@ -62,35 +65,38 @@ public class TaskController {
     public ResponseEntity<TaskResponse> update(
         @PathVariable Long id, 
         @RequestBody @Valid TaskUpdateRequest request, 
-        @AuthenticationPrincipal User user
+        @AuthenticationPrincipal User currentUser
     ) {
-        TaskResponse task = taskService.update(request, id, user);
+        TaskResponse task = service.update(request, id, currentUser);
         return ResponseEntity.ok(task);
     }
 
     @DeleteMapping("{id}")
-    public ResponseEntity<?> delete(@PathVariable Long id, @AuthenticationPrincipal User user) {
-        taskService.delete(id, user);
+    public ResponseEntity<?> delete(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
+        service.delete(id, currentUser);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/trash")
     public PagedModel<TaskResponse> trash(
         @ParameterObject Pageable pageable, 
-        @AuthenticationPrincipal User user
+        @AuthenticationPrincipal User currentUser
     ) {
-        return new PagedModel<>(taskService.listDeleted(pageable, user.getId()));
+        return new PagedModel<>(service.listDeleted(pageable, currentUser.getId()));
     }
 
     @PostMapping("/{id}/restore")
-    public ResponseEntity<TaskResponse> restore(@PathVariable Long id, @AuthenticationPrincipal User user) {
-        TaskResponse task = taskService.restore(id, user);
+    public ResponseEntity<TaskResponse> restore(
+        @PathVariable Long id, 
+        @AuthenticationPrincipal User currentUser
+    ) {
+        TaskResponse task = service.restore(id, currentUser);
         return ResponseEntity.ok(task);
     }
 
     @DeleteMapping("/trash")
-    public ResponseEntity<?> emptyTrash(@AuthenticationPrincipal User user) {
-        taskService.emptyTrash(user.getId());
+    public ResponseEntity<?> emptyTrash(@AuthenticationPrincipal User currentUser) {
+        service.emptyTrash(currentUser.getId());
         return ResponseEntity.noContent().build();
     }
 }

@@ -35,7 +35,14 @@ public class AuthService {
   private final JwtUtil jwtUtil;
   private final RefreshTokenService refreshTokenService;
 	
-  public AuthService(AuthenticationManager authenticationManager, UserRepository userRepository, UserService userService, PasswordEncoder passwordEncoder, JwtUtil jwtUtil, RefreshTokenService refreshTokenService) {
+  public AuthService(
+    AuthenticationManager authenticationManager, 
+    UserRepository userRepository, 
+    UserService userService, 
+    PasswordEncoder passwordEncoder, 
+    JwtUtil jwtUtil, 
+    RefreshTokenService refreshTokenService
+  ) {
       this.authenticationManager = authenticationManager;
       this.userRepository = userRepository;
       this.userService = userService;

@@ -21,10 +21,10 @@ import jakarta.validation.Valid;
 @SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
-    private final UserService userService;
+    private final UserService service;
 
-    public UserController(UserService userService) {
-        this.userService = userService;
+    public UserController(UserService service) {
+        this.service = service;
     }
 
     @GetMapping("/me")
@@ -33,19 +33,25 @@ public class UserController {
     }
 
     @PatchMapping("/me")
-    public ResponseEntity<UserResponse> update(@RequestBody @Valid UserUpdateRequest request,@AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(userService.update(request, currentUser));
+    public ResponseEntity<UserResponse> update(
+        @RequestBody @Valid UserUpdateRequest request, 
+        @AuthenticationPrincipal User currentUser
+    ) {
+        return ResponseEntity.ok(service.update(request, currentUser));
     }
 
     @PatchMapping("/me/password")
-    public ResponseEntity<MessageResponse> updatePassword(@RequestBody @Valid UserUpdatePasswordRequest request, @AuthenticationPrincipal User currentUser) {
-        userService.updatePassword(request, currentUser);
+    public ResponseEntity<MessageResponse> updatePassword(
+        @RequestBody @Valid UserUpdatePasswordRequest request, 
+        @AuthenticationPrincipal User currentUser
+    ) {
+        service.updatePassword(request, currentUser);
         return ResponseEntity.ok(new MessageResponse("password successfully updated"));
     }
 
     @DeleteMapping("/me")
     public ResponseEntity<MessageResponse> delete(@AuthenticationPrincipal User currentUser) {
-        userService.delete(currentUser);
+        service.delete(currentUser);
         return ResponseEntity.ok(new MessageResponse(
             "Account deletion started. You have 30 days to cancel the deletion"
         ));

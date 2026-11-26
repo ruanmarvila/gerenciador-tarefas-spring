@@ -23,7 +23,7 @@ import jakarta.persistence.EntityManager;
 public class UserRepositoryTest {
 
     @Autowired
-    private UserRepository userRepository;
+    private UserRepository repository;
 
     @Autowired
     private EntityManager em;
@@ -32,9 +32,9 @@ public class UserRepositoryTest {
     void shouldFindUserIncludingDeleted() {
         User user = new User("Test", "test@test.com", "testtest");
         user.setDeletedAt(LocalDateTime.now());
-        userRepository.save(user);
+        repository.save(user);
 
-        Optional<User> result = userRepository.findByEmailIncludingDeleted("test@test.com");
+        Optional<User> result = repository.findByEmailIncludingDeleted("test@test.com");
 
         assertTrue(result.isPresent());
         assertEquals(user.getEmail(), result.get().getEmail());
@@ -43,7 +43,7 @@ public class UserRepositoryTest {
 
     @Test
     void shouldReturnEmptyWhenEmailDoesNotExist() {
-        Optional<User> result = userRepository.findByEmailIncludingDeleted("not@exists.com");
+        Optional<User> result = repository.findByEmailIncludingDeleted("not@exists.com");
 
         assertTrue(result.isEmpty());
     }
@@ -56,7 +56,7 @@ public class UserRepositoryTest {
         em.flush();
         em.clear();
 
-        int result = userRepository.deleteExpired(LocalDateTime.now().minusDays(30));
+        int result = repository.deleteExpired(LocalDateTime.now().minusDays(30));
 
         assertEquals(1, result);
         assertEquals(0, countByEmail("expired@test.com"));
@@ -67,7 +67,7 @@ public class UserRepositoryTest {
     private void saveUser(String email, LocalDateTime deletedAt) {
         User user = new User("Test", email, "testtest");
         user.setDeletedAt(deletedAt);
-        userRepository.save(user);
+        repository.save(user);
     }
 
     private long countByEmail(String email) {

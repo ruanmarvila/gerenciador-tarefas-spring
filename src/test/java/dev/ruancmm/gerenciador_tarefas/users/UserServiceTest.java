@@ -29,7 +29,7 @@ import dev.ruancmm.gerenciador_tarefas.users.exception.PasswordReuseException;
 public class UserServiceTest {
 
     @Mock
-    private UserRepository userRepository;
+    private UserRepository repository;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -38,7 +38,7 @@ public class UserServiceTest {
     private RefreshTokenService refreshService;
 
     @InjectMocks
-    private UserService userService;
+    private UserService service;
 
     @Test
     void shouldCreateUser() {
@@ -48,22 +48,22 @@ public class UserServiceTest {
         User user = new User(request.name(), request.email(), "hashedPassword");
         user.setId(1l);
 
-        when(userRepository.existsByEmail(request.email()))
+        when(repository.existsByEmail(request.email()))
             .thenReturn(false);
 
         when(passwordEncoder.encode(request.password()))
             .thenReturn("hashedPassword");
         
-        when(userRepository.save(any(User.class)))
+        when(repository.save(any(User.class)))
             .thenReturn(user);
         
-        UserResponse result = userService.create(request);
+        UserResponse result = service.create(request);
 
         assertEquals(response, result);
         
         verify(passwordEncoder).encode(request.password());
 
-        verify(userRepository).save(argThat(savedUser ->
+        verify(repository).save(argThat(savedUser ->
             savedUser.getName().equals(request.name()) &&
             savedUser.getEmail().equals(request.email()) &&
             savedUser.getPassword().equals("hashedPassword")
@@ -74,12 +74,12 @@ public class UserServiceTest {
     void shouldRejectCreateWhenEmailAlreadyExists() {
         UserCreateRequest request = new UserCreateRequest("Test", "test@test.com", "password");
 
-        when(userRepository.existsByEmail(request.email()))
+        when(repository.existsByEmail(request.email()))
             .thenReturn(true);
 
         assertThrows(
             EmailAlreadyExistsException.class,
-            () -> userService.create(request)
+            () -> service.create(request)
         );
     }
 
@@ -91,17 +91,17 @@ public class UserServiceTest {
 
         UserResponse response = new UserResponse(1L, "newName", "new@gmail.com");
 
-        when(userRepository.existsByEmail(request.email()))
+        when(repository.existsByEmail(request.email()))
             .thenReturn(false);
         
-        when(userRepository.save(any(User.class)))
+        when(repository.save(any(User.class)))
             .thenReturn(currentUser);
 
-        UserResponse result = userService.update(request, currentUser);
+        UserResponse result = service.update(request, currentUser);
 
         assertEquals(response, result);
 
-        verify(userRepository).save(argThat(savedUser -> 
+        verify(repository).save(argThat(savedUser -> 
             savedUser.getName().equals(request.name()) &&
             savedUser.getEmail().equals(request.email())
         ));
@@ -115,17 +115,17 @@ public class UserServiceTest {
 
         UserResponse response = new UserResponse(1L, "Test", "new@gmail.com");
 
-        when(userRepository.existsByEmail(request.email()))
+        when(repository.existsByEmail(request.email()))
             .thenReturn(false);
         
-        when(userRepository.save(any(User.class)))
+        when(repository.save(any(User.class)))
             .thenReturn(currentUser);
 
-        UserResponse result = userService.update(request, currentUser);
+        UserResponse result = service.update(request, currentUser);
 
         assertEquals(response, result);
 
-        verify(userRepository).save(argThat(savedUser -> 
+        verify(repository).save(argThat(savedUser -> 
             savedUser.getName().equals(response.name()) &&
             savedUser.getEmail().equals(request.email())
         ));
@@ -139,14 +139,14 @@ public class UserServiceTest {
 
         UserResponse response = new UserResponse(1L, "newName", "test@test.com");
         
-        when(userRepository.save(any(User.class)))
+        when(repository.save(any(User.class)))
             .thenReturn(currentUser);
 
-        UserResponse result = userService.update(request, currentUser);
+        UserResponse result = service.update(request, currentUser);
 
         assertEquals(response, result);
 
-        verify(userRepository).save(argThat(savedUser -> 
+        verify(repository).save(argThat(savedUser -> 
             savedUser.getName().equals(request.name()) &&
             savedUser.getEmail().equals(response.email())
         ));
@@ -160,17 +160,17 @@ public class UserServiceTest {
 
         UserResponse response = new UserResponse(1L, "newName", "test@test.com");
 
-        when(userRepository.existsByEmail(request.email()))
+        when(repository.existsByEmail(request.email()))
             .thenReturn(true);
         
-        when(userRepository.save(any(User.class)))
+        when(repository.save(any(User.class)))
             .thenReturn(currentUser);
 
-        UserResponse result = userService.update(request, currentUser);
+        UserResponse result = service.update(request, currentUser);
 
         assertEquals(response, result);
 
-        verify(userRepository).save(argThat(savedUser -> 
+        verify(repository).save(argThat(savedUser -> 
             savedUser.getName().equals(request.name()) &&
             savedUser.getEmail().equals(response.email())
         ));
@@ -187,10 +187,10 @@ public class UserServiceTest {
         when(passwordEncoder.encode(request.newPassword()))
             .thenReturn("hashed-54321");
         
-        userService.updatePassword(request, currentUser);
+        service.updatePassword(request, currentUser);
         
         assertEquals("hashed-54321", currentUser.getPassword());
-        verify(userRepository).save(currentUser);
+        verify(repository).save(currentUser);
         verify(refreshService).revokeAllForUser(currentUser.getId());
     }
 
@@ -200,7 +200,7 @@ public class UserServiceTest {
         
         assertThrows(
             PasswordReuseException.class,
-            () -> userService.updatePassword(request, new User())
+            () -> service.updatePassword(request, new User())
         );
     }
 
@@ -214,7 +214,7 @@ public class UserServiceTest {
         
         assertThrows(
             AuthenticationException.class,
-            () -> userService.updatePassword(request, currentUser)
+            () -> service.updatePassword(request, currentUser)
         );
     }
 
@@ -222,9 +222,9 @@ public class UserServiceTest {
     void shouldSoftDeleteUser() {
         User currentUser = new User("Test", "test@tess.com", "testtest");
 
-        userService.delete(currentUser);
+        service.delete(currentUser);
 
-        verify(userRepository).delete(currentUser);
+        verify(repository).delete(currentUser);
         verify(refreshService).revokeAllForUser(currentUser.getId());
     }
 
@@ -232,13 +232,13 @@ public class UserServiceTest {
     void shouldPurgeExpiredAccounts() {
         int response = 1;
 
-        when(userRepository.deleteExpired(any(LocalDateTime.class)))
+        when(repository.deleteExpired(any(LocalDateTime.class)))
             .thenReturn(response);
 
-        int result = userService.purgeExpiredAccounts();
+        int result = service.purgeExpiredAccounts();
 
         assertEquals(response, result);
 
-        verify(userRepository).deleteExpired(any(LocalDateTime.class));
+        verify(repository).deleteExpired(any(LocalDateTime.class));
     }
 }

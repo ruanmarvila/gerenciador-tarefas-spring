@@ -33,7 +33,7 @@ public class AuthControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private AuthService authService;
+    private AuthService service;
 
     @MockitoBean 
     private JwtUtil jwtUtil;
@@ -45,7 +45,7 @@ public class AuthControllerTest {
     void shouldRegisterUserAndReturn201() throws Exception {
         UserResponse response = new UserResponse(1L, "Test", "test@test.com");
 
-        when(authService.register(any(UserCreateRequest.class)))
+        when(service.register(any(UserCreateRequest.class)))
             .thenReturn(response);
 
         mockMvc.perform(post("/auth/register")
@@ -61,7 +61,7 @@ public class AuthControllerTest {
             .andExpect(jsonPath("$.name").value("Test"))
             .andExpect(jsonPath("$.email").value("test@test.com"));
         
-        verify(authService).register(any(UserCreateRequest.class));
+        verify(service).register(any(UserCreateRequest.class));
     }
 
     @Test
@@ -82,7 +82,7 @@ public class AuthControllerTest {
     void shouldLoginAndReturnTokens() throws Exception {
         TokenResponse response = new TokenResponse("access-token", "refresh-token");
 
-        when(authService.login("test@test.com", "testtest"))
+        when(service.login("test@test.com", "testtest"))
             .thenReturn(response);
 
         mockMvc.perform(post("/auth/login")
@@ -97,12 +97,12 @@ public class AuthControllerTest {
             .andExpect(jsonPath("$.accessToken").value("access-token"))
             .andExpect(jsonPath("$.refreshToken").value("refresh-token"));
         
-        verify(authService).login("test@test.com", "testtest");
+        verify(service).login("test@test.com", "testtest");
     }
 
     @Test
     void shouldReturn401WhenInvalidCredentials() throws Exception {
-        when(authService.login("test@test.com", "invalid"))
+        when(service.login("test@test.com", "invalid"))
             .thenThrow(new AuthenticationException());
 
         mockMvc.perform(post("/auth/login")
@@ -118,7 +118,7 @@ public class AuthControllerTest {
 
     @Test
     void shouldReturn403WhenAccountPendingRestore() throws Exception {
-        when(authService.login("test2@test.com", "12345678"))
+        when(service.login("test2@test.com", "12345678"))
             .thenThrow(new AccountDisabledException());
         
         mockMvc.perform(post("/auth/login")
@@ -136,7 +136,7 @@ public class AuthControllerTest {
     void shouldRefreshAndReturnTokens() throws Exception {
         TokenResponse response = new TokenResponse("access-token", "refresh-token");
 
-        when(authService.refresh(any(RefreshTokenRequest.class)))
+        when(service.refresh(any(RefreshTokenRequest.class)))
             .thenReturn(response);
         
         mockMvc.perform(post("/auth/refresh")
@@ -149,14 +149,14 @@ public class AuthControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.accessToken").value("access-token"));
         
-        verify(authService).refresh(any(RefreshTokenRequest.class));
+        verify(service).refresh(any(RefreshTokenRequest.class));
     }
 
     @Test
     void shouldRestoreAccountAndReturnTokens() throws Exception {
         TokenResponse response = new TokenResponse("access-token", "refresh-token");
 
-        when(authService.restoreAndLogin("test@test.com", "12345"))
+        when(service.restoreAndLogin("test@test.com", "12345"))
             .thenReturn(response);
         
         mockMvc.perform(post("/auth/restore")
@@ -171,12 +171,12 @@ public class AuthControllerTest {
             .andExpect(jsonPath("$.accessToken").value("access-token"))
             .andExpect(jsonPath("$.refreshToken").value("refresh-token"));
         
-        verify(authService).restoreAndLogin("test@test.com", "12345");
+        verify(service).restoreAndLogin("test@test.com", "12345");
     }
 
     @Test
     void shouldReturn401WhenRestoreAuthenticationFails() throws Exception {
-        when(authService.restoreAndLogin("test@test.com", "wrong"))
+        when(service.restoreAndLogin("test@test.com", "wrong"))
             .thenThrow(new AuthenticationException());
 
         mockMvc.perform(post("/auth/restore")
@@ -192,7 +192,7 @@ public class AuthControllerTest {
 
     @Test
     void shouldReturnConflictWhenAccountIsAlreadyActive() throws Exception {
-        when(authService.restoreAndLogin("test@test.com", "testtest"))
+        when(service.restoreAndLogin("test@test.com", "testtest"))
             .thenThrow(new AccountAlreadyActivateException());
 
         mockMvc.perform(post("/auth/restore")

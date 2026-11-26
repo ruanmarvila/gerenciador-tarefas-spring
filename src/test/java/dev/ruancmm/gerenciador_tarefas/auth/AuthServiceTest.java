@@ -59,7 +59,7 @@ public class AuthServiceTest {
     private RefreshTokenService refreshTokenService;
 
     @InjectMocks
-    private AuthService authService;
+    private AuthService service;
 
     @Test
     void shouldDelegateRegisterToUserService() {
@@ -69,7 +69,7 @@ public class AuthServiceTest {
         when(userService.create(request))
             .thenReturn(response);
 
-        UserResponse result = authService.register(request);
+        UserResponse result = service.register(request);
 
         assertEquals(response, result);
         verify(userService).create(request);
@@ -92,7 +92,7 @@ public class AuthServiceTest {
         when(refreshTokenService.issueForNewSession(user.getId()))
             .thenReturn("refresh");
 
-        TokenResponse result = authService.login("ana@gmail.com", "12345");
+        TokenResponse result = service.login("ana@gmail.com", "12345");
 
         verify(authenticationManager).authenticate(any());
         assertEquals("access", result.accessToken());
@@ -112,7 +112,7 @@ public class AuthServiceTest {
         
         assertThrows(
             AuthenticationException.class,
-            () -> authService.login(email, password)
+            () -> service.login(email, password)
         );
     }
 
@@ -126,7 +126,7 @@ public class AuthServiceTest {
         
         assertThrows(
             AuthenticationException.class,
-            () -> authService.login(email, password)
+            () -> service.login(email, password)
         );
     }
 
@@ -149,7 +149,7 @@ public class AuthServiceTest {
 
         assertThrows(
             AccountDisabledException.class,
-            () -> authService.login(email, password)
+            () -> service.login(email, password)
         );
     }
 
@@ -172,7 +172,7 @@ public class AuthServiceTest {
 
         assertThrows(
             AuthenticationException.class,
-            () -> authService.login(email, password)
+            () -> service.login(email, password)
         );
     }
 
@@ -187,7 +187,7 @@ public class AuthServiceTest {
         when(jwtUtil.generateAccessToken(userId))
             .thenReturn("access");
 
-        TokenResponse result = authService.refresh(request);
+        TokenResponse result = service.refresh(request);
 
         assertEquals("access", result.accessToken());
         assertEquals("refresh", result.refreshToken());
@@ -202,7 +202,7 @@ public class AuthServiceTest {
 
         assertThrows(
             InvalidTokenException.class,
-            () -> authService.refresh(request)
+            () -> service.refresh(request)
         );
     }
 
@@ -227,7 +227,7 @@ public class AuthServiceTest {
         when(refreshTokenService.issueForNewSession(user.getId()))
             .thenReturn("refresh");
         
-        TokenResponse result = authService.restoreAndLogin(email, password);
+        TokenResponse result = service.restoreAndLogin(email, password);
 
         assertNull(user.getDeletedAt());
         assertEquals("access", result.accessToken());
@@ -244,7 +244,7 @@ public class AuthServiceTest {
         
         assertThrows(
             AuthenticationException.class,
-            () -> authService.restoreAndLogin(email, password)
+            () -> service.restoreAndLogin(email, password)
         );
     }
 
@@ -262,7 +262,7 @@ public class AuthServiceTest {
         
         assertThrows(
             AuthenticationException.class,
-            () -> authService.restoreAndLogin(email, password)
+            () -> service.restoreAndLogin(email, password)
         );
     }
 
@@ -280,7 +280,7 @@ public class AuthServiceTest {
         
         assertThrows(
             AccountAlreadyActivateException.class,
-            () -> authService.restoreAndLogin(email, password)
+            () -> service.restoreAndLogin(email, password)
         );
     }
 
@@ -301,7 +301,7 @@ public class AuthServiceTest {
 
         assertThrows(
             AuthenticationException.class,
-            () -> authService.restoreAndLogin(email, password)
+            () -> service.restoreAndLogin(email, password)
         );
     }
 
@@ -309,7 +309,7 @@ public class AuthServiceTest {
     void shouldDelegateLogoutToRefreshTokenService() {
         RefreshTokenRequest request = new RefreshTokenRequest("refreshToken");
 
-        authService.logout(request);
+        service.logout(request);
 
         verify(refreshTokenService).revoke(request.refreshToken());
     }
