@@ -5,6 +5,9 @@ target/
 !**/src/test/**/target/
 application-security.properties
 
+antes.json
+depois.json
+
 .env
 
 ### STS ###

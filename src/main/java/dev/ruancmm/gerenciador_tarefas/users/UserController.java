@@ -13,13 +13,11 @@ import dev.ruancmm.gerenciador_tarefas.users.dto.request.UserUpdateRequest;
 import dev.ruancmm.gerenciador_tarefas.users.dto.request.UserUpdatePasswordRequest;
 import dev.ruancmm.gerenciador_tarefas.users.dto.response.MessageResponse;
 import dev.ruancmm.gerenciador_tarefas.users.dto.response.UserResponse;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/users")
-@SecurityRequirement(name = "bearerAuth")
-public class UserController {
+public class UserController implements UserControllerDoc {
 
     private final UserService service;
 

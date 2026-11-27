@@ -5,11 +5,11 @@ import jakarta.validation.constraints.Size;
 
 public record UserUpdatePasswordRequest(
     @NotBlank(message = "Password must not be blank")
-    @Size(min = 5, message = "Password must contain at least 5 characters")
+    @Size(min = 5, max = 255, message = "Password must contain at least 5 characters")
     String password,
 
     @NotBlank(message = "New password must not be blank")
-    @Size(min = 5, message = "New password must contain at least 5 characters")
+    @Size(min = 5, max = 255, message = "New password must contain at least 5 characters")
     String newPassword
 ) {
 }
