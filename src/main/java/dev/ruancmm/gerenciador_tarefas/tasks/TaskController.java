@@ -20,13 +20,11 @@ import dev.ruancmm.gerenciador_tarefas.tasks.dto.request.TaskFilterRequest;
 import dev.ruancmm.gerenciador_tarefas.tasks.dto.request.TaskUpdateRequest;
 import dev.ruancmm.gerenciador_tarefas.tasks.dto.response.TaskResponse;
 import dev.ruancmm.gerenciador_tarefas.users.User;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/tasks")
-@SecurityRequirement(name = "bearerAuth")
-public class TaskController {
+public class TaskController implements TaskControllerDoc {
 
     private final TaskService service;
 
@@ -71,7 +69,7 @@ public class TaskController {
         return ResponseEntity.ok(task);
     }
 
-    @DeleteMapping("{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
         service.delete(id, currentUser);
         return ResponseEntity.noContent().build();
