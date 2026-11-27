@@ -4,6 +4,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,7 +24,7 @@ import dev.ruancmm.gerenciador_tarefas.users.User;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/tasks")
+@RequestMapping(value = "/tasks", produces = MediaType.APPLICATION_JSON_VALUE)
 public class TaskController implements TaskControllerDoc {
 
     private final TaskService service;
@@ -70,7 +71,10 @@ public class TaskController implements TaskControllerDoc {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
+    public ResponseEntity<Void> delete(
+        @PathVariable Long id, 
+        @AuthenticationPrincipal User currentUser
+    ) {
         service.delete(id, currentUser);
         return ResponseEntity.noContent().build();
     }
@@ -93,7 +97,7 @@ public class TaskController implements TaskControllerDoc {
     }
 
     @DeleteMapping("/trash")
-    public ResponseEntity<?> emptyTrash(@AuthenticationPrincipal User currentUser) {
+    public ResponseEntity<Void> emptyTrash(@AuthenticationPrincipal User currentUser) {
         service.emptyTrash(currentUser.getId());
         return ResponseEntity.noContent().build();
     }

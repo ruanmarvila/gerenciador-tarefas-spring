@@ -27,14 +27,22 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public interface TaskControllerDoc {
 
     @Operation(summary = "Create a task")
-    @ApiResponse(responseCode = "201", description = "Task data")
+    @ApiResponse(responseCode = "201", description = "Task created")
     ResponseEntity<TaskResponse> create(
         TaskCreateRequest request, 
         @Parameter(hidden = true) User currentUser
     );
 
     @Operation(summary = "List tasks")
-    @ApiResponse(responseCode = "200", description = "Paginated list of tasks")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Paginated list of tasks"),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Invalid sort property",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))   
+        ),
+    })
+        
     PagedModel<TaskResponse> list(
         TaskFilterRequest filter,
         Pageable pageable,
@@ -87,13 +95,20 @@ public interface TaskControllerDoc {
             content = @Content(schema = @Schema(implementation = ErrorResponse.class))
         )
     })
-    ResponseEntity<?> delete(
+    ResponseEntity<Void> delete(
         @Parameter(description = "Task ID", required = true) Long id,
         @Parameter(hidden = true) User currentUser
     );
 
     @Operation(summary = "List tasks in trash")
-    @ApiResponse(responseCode = "200", description = "Paginated list of trashed tasks")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Paginated list of trashed tasks"),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Invalid sort property",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))   
+        )
+    })
     PagedModel<TaskResponse> trash(
         Pageable pageable,
         @Parameter(hidden = true) User currentUser
@@ -115,7 +130,7 @@ public interface TaskControllerDoc {
 
     @Operation(summary = "Empty user trash")
     @ApiResponse(responseCode = "204", description = "Trash emptied")
-    ResponseEntity<?> emptyTrash(
+    ResponseEntity<Void> emptyTrash(
         @Parameter(hidden = true) User currentUser
     );
 }

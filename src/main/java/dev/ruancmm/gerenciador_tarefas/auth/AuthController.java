@@ -1,6 +1,7 @@
 package dev.ruancmm.gerenciador_tarefas.auth;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -15,7 +16,7 @@ import dev.ruancmm.gerenciador_tarefas.users.dto.response.UserResponse;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping(value = "/auth", produces = MediaType.APPLICATION_JSON_VALUE)
 public class AuthController implements AuthControllerDoc {
 
     private final AuthService service;

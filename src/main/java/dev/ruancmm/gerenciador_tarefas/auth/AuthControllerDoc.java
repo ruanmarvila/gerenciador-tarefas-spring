@@ -23,7 +23,7 @@ public interface AuthControllerDoc {
 
     @Operation(summary = "Register a new user")
     @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Created user"),
+        @ApiResponse(responseCode = "201", description = "User created"),
         @ApiResponse(
             responseCode = "409", 
             description = "Email already in use",
@@ -41,7 +41,7 @@ public interface AuthControllerDoc {
 
     @Operation(summary = "Authenticate user")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Authentication"),
+        @ApiResponse(responseCode = "200", description = "Authenticated, tokens issued"),
         @ApiResponse(
             responseCode = "401", 
             description = "Invalid email or password",
@@ -64,10 +64,13 @@ public interface AuthControllerDoc {
 
     @Operation(summary = "Refresh tokens")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Refreshed"),
+        @ApiResponse(
+            responseCode = "200", 
+            description = "Tokens refreshed. The previous refresh token is revoked"
+        ),
         @ApiResponse(
             responseCode = "401", 
-            description = "Invalid or expired token",
+            description = "Invalid, expired or already used (all tokens from that login are revoked)",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class))
         ),
         @ApiResponse(
@@ -82,7 +85,7 @@ public interface AuthControllerDoc {
 
     @Operation(summary = "Restore account and authenticate user")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Restored and authentication"),
+        @ApiResponse(responseCode = "200", description = "Account restored, tokens issued"),
         @ApiResponse(
             responseCode = "401", 
             description = "Invalid email or password",
@@ -90,7 +93,7 @@ public interface AuthControllerDoc {
         ),
         @ApiResponse(
             responseCode = "409",
-            description = "Already activate",
+            description = "Account is already active",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class))
         ),
         @ApiResponse(
@@ -105,7 +108,10 @@ public interface AuthControllerDoc {
 
     @Operation(summary = "Revoke refresh token")
     @ApiResponses({
-        @ApiResponse(responseCode = "204", description = "Revoked"),
+        @ApiResponse(
+            responseCode = "204", 
+            description = "Refresh token revoked (also returned if the token does not exist)"
+        ),
         @ApiResponse(
             responseCode = "422", 
             description = "Refresh token must not be blank",
