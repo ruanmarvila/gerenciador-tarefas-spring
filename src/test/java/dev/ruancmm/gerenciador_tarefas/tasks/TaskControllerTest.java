@@ -28,6 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
+import dev.ruancmm.gerenciador_tarefas.auth.JsonAuthenticationEntryPoint;
 import dev.ruancmm.gerenciador_tarefas.auth.JwtUtil;
 import dev.ruancmm.gerenciador_tarefas.core.config.SecurityConfig;
 import dev.ruancmm.gerenciador_tarefas.tasks.dto.request.TaskCreateRequest;
@@ -38,7 +39,7 @@ import dev.ruancmm.gerenciador_tarefas.tasks.exception.TaskNotFoundException;
 import dev.ruancmm.gerenciador_tarefas.users.User;
 import dev.ruancmm.gerenciador_tarefas.users.UserRepository;
 
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, JsonAuthenticationEntryPoint.class})
 @WebMvcTest(TaskController.class)
 public class TaskControllerTest {
 

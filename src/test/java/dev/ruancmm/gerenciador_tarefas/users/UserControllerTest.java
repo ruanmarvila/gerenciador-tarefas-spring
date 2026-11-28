@@ -21,6 +21,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
+import dev.ruancmm.gerenciador_tarefas.auth.JsonAuthenticationEntryPoint;
 import dev.ruancmm.gerenciador_tarefas.auth.JwtUtil;
 import dev.ruancmm.gerenciador_tarefas.core.config.SecurityConfig;
 import dev.ruancmm.gerenciador_tarefas.users.dto.request.UserUpdatePasswordRequest;
@@ -28,7 +29,7 @@ import dev.ruancmm.gerenciador_tarefas.users.dto.request.UserUpdateRequest;
 import dev.ruancmm.gerenciador_tarefas.users.dto.response.UserResponse;
 import dev.ruancmm.gerenciador_tarefas.users.exception.PasswordReuseException;
 
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, JsonAuthenticationEntryPoint.class})
 @WebMvcTest(UserController.class)
 public class UserControllerTest {
 

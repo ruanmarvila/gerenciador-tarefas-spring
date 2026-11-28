@@ -25,7 +25,7 @@ import dev.ruancmm.gerenciador_tarefas.users.UserRepository;
 import dev.ruancmm.gerenciador_tarefas.users.dto.request.UserCreateRequest;
 import dev.ruancmm.gerenciador_tarefas.users.dto.response.UserResponse;
 
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, JsonAuthenticationEntryPoint.class})
 @WebMvcTest(AuthController.class)
 public class AuthControllerTest {
 

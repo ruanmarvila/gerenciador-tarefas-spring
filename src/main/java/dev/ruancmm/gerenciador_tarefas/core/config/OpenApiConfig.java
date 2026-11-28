@@ -44,7 +44,12 @@ public class OpenApiConfig {
                 if (isProtected) {
                     operation.getResponses().addApiResponse("401",
                         new io.swagger.v3.oas.models.responses.ApiResponse()
-                            .description("Unauthorized: missing, invalid or expired token"));
+                            .description("Unauthorized: missing, invalid or expired token")
+                            .content(new io.swagger.v3.oas.models.media.Content()
+                                .addMediaType("application/json",
+                                    new io.swagger.v3.oas.models.media.MediaType()
+                                        .schema(new io.swagger.v3.oas.models.media.Schema<>()
+                                            .$ref("#components/schemas/ErrorResponse")))));
                 }
             }));
     }

@@ -59,7 +59,9 @@ public class SecurityIntegrationTest {
     @Test
     void shouldReturn401WithoutJwt() throws Exception {
         mockMvc.perform(get("/users/me"))
-            .andExpect(status().isUnauthorized());
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.status").value(401))
+            .andExpect(jsonPath("$.message").exists());
     }
 
     @Test
