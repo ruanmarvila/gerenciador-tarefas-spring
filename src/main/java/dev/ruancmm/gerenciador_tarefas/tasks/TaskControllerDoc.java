@@ -33,7 +33,10 @@ public interface TaskControllerDoc {
         @Parameter(hidden = true) User currentUser
     );
 
-    @Operation(summary = "List tasks")
+    @Operation(
+        summary = "List tasks",
+        description = "Paginated list of the user's tasks, with optional filters. Maximun page size is 50."
+    )
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Paginated list of tasks"),
         @ApiResponse(
