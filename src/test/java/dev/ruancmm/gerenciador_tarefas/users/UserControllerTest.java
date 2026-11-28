@@ -116,7 +116,7 @@ public class UserControllerTest {
     }
 
     @Test
-    void shouldReturn400WhenNewPasswordEqualsCurrent() throws Exception {
+    void shouldReturn422WhenNewPasswordEqualsCurrent() throws Exception {
         doThrow(new PasswordReuseException())
             .when(service).updatePassword(any(UserUpdatePasswordRequest.class), eq(mockUser));
 
@@ -129,7 +129,7 @@ public class UserControllerTest {
                     "newPassword": "12345678"
                 }
                 """))
-            .andExpect(status().isBadRequest());
+            .andExpect(status().isUnprocessableContent());
     }
 
     @Test

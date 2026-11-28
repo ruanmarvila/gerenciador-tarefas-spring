@@ -8,12 +8,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import dev.ruancmm.gerenciador_tarefas.auth.RefreshTokenService;
 import dev.ruancmm.gerenciador_tarefas.core.audit.Audited;
-import dev.ruancmm.gerenciador_tarefas.core.exception.AuthenticationException;
 import dev.ruancmm.gerenciador_tarefas.users.dto.request.UserCreateRequest;
 import dev.ruancmm.gerenciador_tarefas.users.dto.request.UserUpdateRequest;
 import dev.ruancmm.gerenciador_tarefas.users.dto.request.UserUpdatePasswordRequest;
 import dev.ruancmm.gerenciador_tarefas.users.dto.response.UserResponse;
 import dev.ruancmm.gerenciador_tarefas.users.exception.EmailAlreadyExistsException;
+import dev.ruancmm.gerenciador_tarefas.users.exception.IncorrectPasswordException;
 import dev.ruancmm.gerenciador_tarefas.users.exception.PasswordReuseException;
 
 @Service
@@ -63,7 +63,7 @@ public class UserService {
         }
 
         if (!passwordEncoder.matches(request.password(), currentUser.getPassword())) {
-            throw new AuthenticationException();
+            throw new IncorrectPasswordException();
         }
 
         String newHashedPassword = passwordEncoder.encode(request.newPassword());
