@@ -23,7 +23,7 @@ import dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper.Session;
 import static dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper.uniqueEmail;
 
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -34,13 +34,13 @@ public class RefreshTokenIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     private AuthTestHelper auth;
 
     @BeforeEach
     void setUp() {
-        auth = new AuthTestHelper(mockMvc, objectMapper);
+        auth = new AuthTestHelper(mockMvc, jsonMapper);
     }
 
     @Test
@@ -53,7 +53,7 @@ public class RefreshTokenIntegrationTest {
             .andExpect(jsonPath("$.refreshToken").isNotEmpty())
             .andReturn();
 
-        JsonNode body = objectMapper.readTree(result.getResponse().getContentAsString());
+        JsonNode body = jsonMapper.readTree(result.getResponse().getContentAsString());
         assertNotEquals(session.refreshToken(), body.get("refreshToken").asString());
 
         mockMvc.perform(get("/users/me")

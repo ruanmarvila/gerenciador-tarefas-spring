@@ -50,8 +50,8 @@ public interface UserControllerDoc {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Password updated"),
         @ApiResponse(
-            responseCode = "400", 
-            description = "New password cannot be the same as the current password",
+            responseCode = "422",
+            description = "No field provided or invalid values",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class))
         ),
     })

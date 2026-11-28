@@ -11,16 +11,16 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 public class AuthTestHelper {
 
     private final MockMvc mockMvc;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper;
 
-    public AuthTestHelper(MockMvc mockMvc, ObjectMapper objectMapper) {
+    public AuthTestHelper(MockMvc mockMvc, JsonMapper jsonMapper) {
         this.mockMvc = mockMvc;
-        this.objectMapper = objectMapper;
+        this.jsonMapper = jsonMapper;
     }
 
     public static String uniqueEmail() {
@@ -50,7 +50,7 @@ public class AuthTestHelper {
             .andExpect(status().isOk())
             .andReturn();
 
-        JsonNode body = objectMapper.readTree(result.getResponse().getContentAsString());
+        JsonNode body = jsonMapper.readTree(result.getResponse().getContentAsString());
         return new Session(
             email, password, body.get("accessToken").asString(), body.get("refreshToken").asString()
         );
@@ -66,7 +66,7 @@ public class AuthTestHelper {
 
     public String rotate(String refreshToken) throws Exception {
         MvcResult result = refresh(refreshToken).andExpect(status().isOk()).andReturn();
-        return objectMapper.readTree(result.getResponse().getContentAsString())
+        return jsonMapper.readTree(result.getResponse().getContentAsString())
             .get("refreshToken").asString();
     }
 
@@ -91,7 +91,7 @@ public class AuthTestHelper {
             .andExpect(status().isCreated())
             .andReturn();
 
-        return objectMapper.readTree(result.getResponse().getContentAsString())
+        return jsonMapper.readTree(result.getResponse().getContentAsString())
             .get("id").asLong();
     }
 

@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import dev.ruancmm.gerenciador_tarefas.config.PostgresContainerConfig;
 import dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper;
 import dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper.Session;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import static dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper.uniqueEmail;
 
@@ -32,13 +32,13 @@ public class AuditAspectIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired 
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     private AuthTestHelper auth;
 
     @BeforeEach
     void setUp() {
-        auth = new AuthTestHelper(mockMvc, objectMapper);
+        auth = new AuthTestHelper(mockMvc, jsonMapper);
     }
 
     @Test

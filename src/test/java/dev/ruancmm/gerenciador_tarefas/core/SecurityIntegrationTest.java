@@ -24,7 +24,7 @@ import static dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper.uniqueEmail
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -35,7 +35,7 @@ public class SecurityIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired 
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @Value("${jwt.secret}")
     private String jwtSecret;
@@ -44,7 +44,7 @@ public class SecurityIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        auth = new AuthTestHelper(mockMvc, objectMapper);
+        auth = new AuthTestHelper(mockMvc, jsonMapper);
     }
 
     @Test

@@ -18,7 +18,7 @@ import dev.ruancmm.gerenciador_tarefas.config.PostgresContainerConfig;
 import dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper;
 import dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper.Session;
 import static dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper.uniqueEmail;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -29,13 +29,13 @@ public class TaskIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     private AuthTestHelper auth;
 
     @BeforeEach
     void setUp() {
-        auth = new AuthTestHelper(mockMvc, objectMapper);
+        auth = new AuthTestHelper(mockMvc, jsonMapper);
     }
 
     @Test

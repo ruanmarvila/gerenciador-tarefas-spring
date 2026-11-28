@@ -20,7 +20,7 @@ import dev.ruancmm.gerenciador_tarefas.config.PostgresContainerConfig;
 import dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper;
 import dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper.Session;
 import static dev.ruancmm.gerenciador_tarefas.support.AuthTestHelper.uniqueEmail;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -31,13 +31,13 @@ public class UserIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     private AuthTestHelper auth;
 
     @BeforeEach
     void setUp() {
-        auth = new AuthTestHelper(mockMvc, objectMapper);
+        auth = new AuthTestHelper(mockMvc, jsonMapper);
     }
 
     @Test
@@ -77,7 +77,7 @@ public class UserIntegrationTest {
             .andExpect(jsonPath("$.refreshToken").isNotEmpty())
             .andReturn();
 
-            String newAccessToken = objectMapper.readTree(result.getResponse().getContentAsString())
+            String newAccessToken = jsonMapper.readTree(result.getResponse().getContentAsString())
                 .get("accessToken").asString();
             
             mockMvc.perform(get("/tasks/{id}", taskId)
