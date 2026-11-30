@@ -29,15 +29,29 @@ public class UserRepositoryTest {
     private EntityManager em;
 
     @Test
+    void shouldReturnTrueWhenEmailExists() {
+        saveUser("exist@test.com", null);
+        saveUser("deleted@test.com", LocalDateTime.now());
+        em.flush();
+        em.clear();
+
+        boolean exist = repository.existsByEmailIncludingDeleted("exist@test.com");
+        boolean deleted = repository.existsByEmailIncludingDeleted("deleted@test.com");
+
+        assertTrue(exist == true);
+        assertTrue(deleted == true);
+    }
+
+    @Test
     void shouldFindUserIncludingDeleted() {
-        User user = new User("Test", "test@test.com", "testtest");
-        user.setDeletedAt(LocalDateTime.now());
-        repository.save(user);
+        saveUser("test@test.com", LocalDateTime.now());
+        em.flush();
+        em.clear();
 
         Optional<User> result = repository.findByEmailIncludingDeleted("test@test.com");
 
         assertTrue(result.isPresent());
-        assertEquals(user.getEmail(), result.get().getEmail());
+        assertEquals("test@test.com", result.get().getEmail());
         assertNotNull(result.get().getDeletedAt());
     }
 

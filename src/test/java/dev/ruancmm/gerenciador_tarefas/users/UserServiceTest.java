@@ -48,7 +48,7 @@ public class UserServiceTest {
         User user = new User(request.name(), request.email(), "hashedPassword");
         user.setId(1l);
 
-        when(repository.existsByEmail(request.email()))
+        when(repository.existsByEmailIncludingDeleted(request.email()))
             .thenReturn(false);
 
         when(passwordEncoder.encode(request.password()))
@@ -74,7 +74,7 @@ public class UserServiceTest {
     void shouldRejectCreateWhenEmailAlreadyExists() {
         UserCreateRequest request = new UserCreateRequest("Test", "test@test.com", "password");
 
-        when(repository.existsByEmail(request.email()))
+        when(repository.existsByEmailIncludingDeleted(request.email()))
             .thenReturn(true);
 
         assertThrows(
@@ -91,7 +91,7 @@ public class UserServiceTest {
 
         UserResponse response = new UserResponse(1L, "newName", "new@gmail.com");
 
-        when(repository.existsByEmail(request.email()))
+        when(repository.existsByEmailIncludingDeleted(request.email()))
             .thenReturn(false);
         
         when(repository.save(any(User.class)))
@@ -115,7 +115,7 @@ public class UserServiceTest {
 
         UserResponse response = new UserResponse(1L, "Test", "new@gmail.com");
 
-        when(repository.existsByEmail(request.email()))
+        when(repository.existsByEmailIncludingDeleted(request.email()))
             .thenReturn(false);
         
         when(repository.save(any(User.class)))
@@ -160,7 +160,7 @@ public class UserServiceTest {
 
         UserResponse response = new UserResponse(1L, "newName", "test@test.com");
 
-        when(repository.existsByEmail(request.email()))
+        when(repository.existsByEmailIncludingDeleted(request.email()))
             .thenReturn(true);
         
         when(repository.save(any(User.class)))

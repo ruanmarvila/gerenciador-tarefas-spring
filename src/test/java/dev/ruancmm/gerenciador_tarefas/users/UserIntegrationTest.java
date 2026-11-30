@@ -87,4 +87,29 @@ public class UserIntegrationTest {
             .andExpect(jsonPath("$.description").value("Created by integration test"))
             .andExpect(jsonPath("$.status").value("TODO"));
     }
+
+    @Test
+    void shouldRejectRegisterWhenEmailAlreadyExist() throws Exception {
+        Session session = auth.registerAndLogin("User", uniqueEmail(), "12345");
+
+        mockMvc.perform(delete("/users/me")
+            .header("Authorization", "Bearer " + session.accessToken()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.message")
+            .value("Account deletion started. You have 30 days to cancel the deletion"));
+
+        mockMvc.perform(post("/auth/register")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "name": "Other",
+                    "email": "%s",
+                    "password": "12345"
+                }
+                """.formatted(session.email())))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.status").value(409))
+            .andExpect(jsonPath("$.message").value("A user with this email already exists"));
+
+    }
 }

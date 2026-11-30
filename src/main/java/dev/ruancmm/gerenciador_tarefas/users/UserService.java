@@ -34,7 +34,7 @@ public class UserService {
     }
 
     public UserResponse create(UserCreateRequest request) {
-        if (repository.existsByEmail(request.email())) {
+        if (repository.existsByEmailIncludingDeleted(request.email())) {
             throw new EmailAlreadyExistsException();
         }
 
@@ -48,7 +48,7 @@ public class UserService {
             currentUser.setName(request.name());
         }
 
-        if (request.email() != null && !repository.existsByEmail(request.email())) {
+        if (request.email() != null && !repository.existsByEmailIncludingDeleted(request.email())) {
             currentUser.setEmail(request.email());
         }
 
