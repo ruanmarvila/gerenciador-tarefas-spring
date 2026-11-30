@@ -139,8 +139,10 @@ Each domain owns its own Controller, Service, Repository, entities, DTOs and exc
 │   │   ├── java/dev/ruancmm/gerenciador_tarefas/
 │   │   │   ├── auth/           # Authentication
 │   │   │   │   ├── AuthController.java
+│   │   │   │   ├── AuthControllerDoc.java
 │   │   │   │   ├── AuthService.java
 │   │   │   │   ├── CustomUserDetailsService.java
+│   │   │   │   ├── JsonAuthenticationEntryPoint.java
 │   │   │   │   ├── JwtAuthFilter.java
 │   │   │   │   ├── JwtUtil.java
 │   │   │   │   ├── RefreshToken.java
@@ -155,6 +157,7 @@ Each domain owns its own Controller, Service, Repository, entities, DTOs and exc
 │   │   │   ├── users/          # User domain
 │   │   │   │   ├── User.java
 │   │   │   │   ├── UserController.java
+│   │   │   │   ├── UserControllerDoc.java
 │   │   │   │   ├── UserService.java
 │   │   │   │   ├── UserRepository.java
 │   │   │   │   ├── AccountCleanupJob.java
@@ -165,6 +168,7 @@ Each domain owns its own Controller, Service, Repository, entities, DTOs and exc
 │   │   │   │   ├── Task.java
 │   │   │   │   ├── TaskStatus.java
 │   │   │   │   ├── TaskController.java
+│   │   │   │   ├── TaskControllerDoc.java
 │   │   │   │   ├── TaskService.java
 │   │   │   │   ├── TaskRepository.java
 │   │   │   │   ├── TaskSpecification.java
@@ -257,7 +261,8 @@ Configure the required variables, including:
 - `DB_USERNAME`
 - `DB_PASSWORD`
 - `JWT_SECRET`
-- Token expiration settings
+- `JWT_ACCESS_EXPIRATION`
+- `JWT_REFRESH_EXPIRATION`
 
 ### Step 3: Start the application
 

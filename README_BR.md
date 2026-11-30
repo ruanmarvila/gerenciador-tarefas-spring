@@ -139,6 +139,7 @@ Cada domínio possui seu próprio Controller, Service, Repository, entidades, DT
 │   │   ├── java/dev/ruancmm/gerenciador_tarefas/
 │   │   │   ├── auth/           # Autenticação
 │   │   │   │   ├── AuthController.java
+│   │   │   │   ├── AuthControllerDoc.java
 │   │   │   │   ├── AuthService.java
 │   │   │   │   ├── CustomUserDetailsService.java
 │   │   │   │   ├── JwtAuthFilter.java
@@ -155,6 +156,7 @@ Cada domínio possui seu próprio Controller, Service, Repository, entidades, DT
 │   │   │   ├── users/          # Domínio de usuário
 │   │   │   │   ├── User.java
 │   │   │   │   ├── UserController.java
+│   │   │   │   ├── UserControllerDoc.java
 │   │   │   │   ├── UserService.java
 │   │   │   │   ├── UserRepository.java
 │   │   │   │   ├── AccountCleanupJob.java
@@ -165,6 +167,7 @@ Cada domínio possui seu próprio Controller, Service, Repository, entidades, DT
 │   │   │   │   ├── Task.java
 │   │   │   │   ├── TaskStatus.java
 │   │   │   │   ├── TaskController.java
+│   │   │   │   ├── TaskControllerDoc.java
 │   │   │   │   ├── TaskService.java
 │   │   │   │   ├── TaskRepository.java
 │   │   │   │   ├── TaskSpecification.java
@@ -259,7 +262,8 @@ Configure as variáveis necessárias, incluindo:
 - `DB_USERNAME`
 - `DB_PASSWORD`
 - `JWT_SECRET`
-- Token expiration
+- `JWT_ACCESS_EXPIRATION`
+- `JWT_REFRESH_EXPIRATION`
 
 3. **Inicie o servidor:**
 
