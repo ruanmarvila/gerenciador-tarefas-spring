@@ -49,7 +49,7 @@ public class OpenApiConfig {
                                 .addMediaType("application/json",
                                     new io.swagger.v3.oas.models.media.MediaType()
                                         .schema(new io.swagger.v3.oas.models.media.Schema<>()
-                                            .$ref("#components/schemas/ErrorResponse")))));
+                                            .$ref("#/components/schemas/ErrorResponse")))));
                 }
             }));
     }
