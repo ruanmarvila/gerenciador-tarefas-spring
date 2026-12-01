@@ -1,5 +1,6 @@
 package dev.ruancmm.gerenciador_tarefas.tasks;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Set;
 
@@ -23,9 +24,11 @@ public class TaskService {
 
     private static final Set<String> SORTABLE_FIELDS = Set.of("createdAt", "updatedAt", "title");
     private final TaskRepository repository;
+    private final Clock clock;
 
-    public TaskService(TaskRepository repository) {
+    public TaskService(TaskRepository repository, Clock clock) {
         this.repository = repository;
+        this.clock = clock;
     }
 
     public TaskResponse create(TaskCreateRequest request, User currentUser) {
@@ -94,7 +97,7 @@ public class TaskService {
 
     @Transactional
     public int purgeExpiredTrash() {
-        LocalDateTime limit = LocalDateTime.now().minusDays(30);
+        LocalDateTime limit = LocalDateTime.now(clock).minusDays(30);
         return repository.purgeTrash(limit);
     }
 

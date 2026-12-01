@@ -1,6 +1,8 @@
 package dev.ruancmm.gerenciador_tarefas.auth;
 
 import java.sql.Date;
+import java.time.Clock;
+import java.time.Instant;
 
 import javax.crypto.SecretKey;
 
@@ -20,15 +22,18 @@ public class JwtUtil {
 
     private SecretKey key;
     private final long accessExpiration;
+    private final Clock clock;
 
     public JwtUtil(
         @Value("${jwt.secret}") String secret,
-        @Value("${jwt.access-expiration}") long accessExpiration
+        @Value("${jwt.access-expiration}") long accessExpiration,
+        Clock clock
     ) {
         this.key = Keys.hmacShaKeyFor(
             Decoders.BASE64.decode(secret)
         );
         this.accessExpiration = accessExpiration;
+        this.clock = clock;
     }
 
     public String generateAccessToken(Long userId) {
@@ -36,10 +41,12 @@ public class JwtUtil {
     }
 
     private String generateToken(Long userId, String type, long duration) {
+        Instant now = clock.instant();
         return Jwts.builder()
             .subject(String.valueOf(userId))
             .claim("type", type)
-            .expiration(new Date(System.currentTimeMillis() + duration))
+            .issuedAt(Date.from(now))
+            .expiration(Date.from(now.plusMillis(accessExpiration)))
             .signWith(key)
             .compact();
     }
@@ -48,6 +55,7 @@ public class JwtUtil {
         try {
             Claims claims = Jwts.parser()
                 .verifyWith(key)
+                .clock(() -> Date.from(clock.instant()))
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();

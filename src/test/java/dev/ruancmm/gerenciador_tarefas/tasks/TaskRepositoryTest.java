@@ -18,8 +18,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 
+import dev.ruancmm.gerenciador_tarefas.config.FixedTimeConfig;
 import dev.ruancmm.gerenciador_tarefas.config.PostgresContainerConfig;
 import dev.ruancmm.gerenciador_tarefas.core.config.JpaAuditingConfig;
+import dev.ruancmm.gerenciador_tarefas.support.MutableClock;
 import dev.ruancmm.gerenciador_tarefas.tasks.dto.request.TaskFilterRequest;
 import dev.ruancmm.gerenciador_tarefas.users.User;
 import dev.ruancmm.gerenciador_tarefas.users.UserRepository;
@@ -27,7 +29,7 @@ import jakarta.persistence.EntityManager;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({PostgresContainerConfig.class, JpaAuditingConfig.class})
+@Import({PostgresContainerConfig.class, JpaAuditingConfig.class, FixedTimeConfig.class})
 public class TaskRepositoryTest {
 
     @Autowired
@@ -38,6 +40,9 @@ public class TaskRepositoryTest {
 
     @Autowired
     private EntityManager em;
+
+    @Autowired
+    private MutableClock clock;
 
     private User user;
     private User anotherUser;
@@ -56,7 +61,7 @@ public class TaskRepositoryTest {
     @Test
     void shouldFindDeletedTaskById() {
         Task task = new Task(user, "Study", "Spring Data");
-        task.setDeletedAt(LocalDateTime.now());
+        task.setDeletedAt(LocalDateTime.now(clock));
         repository.save(task);
         em.flush();
         em.clear();
@@ -79,7 +84,7 @@ public class TaskRepositoryTest {
     @Test
     void shouldReturnEmptyWhenTaskBelongsToAnotherUser() {
         Task task = new Task(user, null, null);
-        task.setDeletedAt(LocalDateTime.now());
+        task.setDeletedAt(LocalDateTime.now(clock));
 
         repository.save(task);
 
@@ -93,7 +98,7 @@ public class TaskRepositoryTest {
     @Test
     void shouldDeleteAllDeletedTasksByUserId() {
         Task task = new Task(user, null, null);
-        task.setDeletedAt(LocalDateTime.now());
+        task.setDeletedAt(LocalDateTime.now(clock));
 
         repository.save(task);
 
@@ -107,7 +112,7 @@ public class TaskRepositoryTest {
     @Test
     void shouldNotDeleteDeletedTasksFromAnotherUser() {
         Task task = new Task(anotherUser, null, null);
-        task.setDeletedAt(LocalDateTime.now());
+        task.setDeletedAt(LocalDateTime.now(clock));
 
         repository.save(task);
 
@@ -210,7 +215,7 @@ public class TaskRepositoryTest {
     void shouldNotReturnDeletedTasksInFilteredSearch() {
         Task active = new Task(user, "Active", null);
         Task deleted = new Task(user, "Deleted", null);
-        deleted.setDeletedAt(LocalDateTime.now());
+        deleted.setDeletedAt(LocalDateTime.now(clock));
         repository.saveAll(List.of(active, deleted));
         em.flush();
         em.clear();
@@ -227,7 +232,7 @@ public class TaskRepositoryTest {
         Task task1 = new Task(user, "Domestic task", "clean the house");
         Task task2 = new Task(user, "Book", "read Romeo and Juliet");
 
-        task2.setDeletedAt(LocalDateTime.now());
+        task2.setDeletedAt(LocalDateTime.now(clock));
 
         repository.saveAll(List.of(task1, task2));
 
@@ -249,12 +254,12 @@ public class TaskRepositoryTest {
         Task task2 = new Task(user, "5 days", null);
         Task task3 = new Task(user, "40 days", null);
 
-        task2.setDeletedAt(LocalDateTime.now().minusDays(5));
-        task3.setDeletedAt(LocalDateTime.now().minusDays(40));
+        task2.setDeletedAt(LocalDateTime.now(clock).minusDays(5));
+        task3.setDeletedAt(LocalDateTime.now(clock).minusDays(40));
 
         repository.saveAll(List.of(task1, task2, task3));
 
-        int removed = repository.purgeTrash(LocalDateTime.now().minusDays(30));
+        int removed = repository.purgeTrash(LocalDateTime.now(clock).minusDays(30));
         em.flush();
         em.clear();
 

@@ -1,5 +1,6 @@
 package dev.ruancmm.gerenciador_tarefas.auth;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
@@ -34,6 +35,7 @@ public class AuthService {
   private final PasswordEncoder passwordEncoder;
   private final JwtUtil jwtUtil;
   private final RefreshTokenService refreshTokenService;
+  private final Clock clock;
 	
   public AuthService(
     AuthenticationManager authenticationManager, 
@@ -41,7 +43,8 @@ public class AuthService {
     UserService userService, 
     PasswordEncoder passwordEncoder, 
     JwtUtil jwtUtil, 
-    RefreshTokenService refreshTokenService
+    RefreshTokenService refreshTokenService,
+    Clock clock
   ) {
       this.authenticationManager = authenticationManager;
       this.userRepository = userRepository;
@@ -49,6 +52,7 @@ public class AuthService {
       this.passwordEncoder = passwordEncoder;
       this.jwtUtil = jwtUtil;
       this.refreshTokenService = refreshTokenService;
+      this.clock = clock;
 	}
 
   public UserResponse register(UserCreateRequest request) {
@@ -98,7 +102,7 @@ public class AuthService {
       throw new AccountAlreadyActivateException();
     }
 
-    if (Duration.between(user.getDeletedAt(), LocalDateTime.now()).toDays() > 30) {
+    if (Duration.between(user.getDeletedAt(), LocalDateTime.now(clock)).toDays() > 30) {
       throw new AuthenticationException();
     }
 
@@ -121,7 +125,7 @@ public class AuthService {
       boolean isDeleted = user.getDeletedAt() != null;
 
       if (rightPassword && isDeleted) {
-        if (Duration.between(user.getDeletedAt(), LocalDateTime.now()).toDays() <= 30) {
+        if (Duration.between(user.getDeletedAt(), LocalDateTime.now(clock)).toDays() <= 30) {
           throw new AccountDisabledException();
         }
       }

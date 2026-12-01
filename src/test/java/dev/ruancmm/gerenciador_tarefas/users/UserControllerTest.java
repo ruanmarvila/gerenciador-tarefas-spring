@@ -23,13 +23,14 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import dev.ruancmm.gerenciador_tarefas.auth.JsonAuthenticationEntryPoint;
 import dev.ruancmm.gerenciador_tarefas.auth.JwtUtil;
+import dev.ruancmm.gerenciador_tarefas.config.FixedTimeConfig;
 import dev.ruancmm.gerenciador_tarefas.core.config.SecurityConfig;
 import dev.ruancmm.gerenciador_tarefas.users.dto.request.UserUpdatePasswordRequest;
 import dev.ruancmm.gerenciador_tarefas.users.dto.request.UserUpdateRequest;
 import dev.ruancmm.gerenciador_tarefas.users.dto.response.UserResponse;
 import dev.ruancmm.gerenciador_tarefas.users.exception.PasswordReuseException;
 
-@Import({SecurityConfig.class, JsonAuthenticationEntryPoint.class})
+@Import({SecurityConfig.class, JsonAuthenticationEntryPoint.class, FixedTimeConfig.class})
 @WebMvcTest(UserController.class)
 public class UserControllerTest {
 

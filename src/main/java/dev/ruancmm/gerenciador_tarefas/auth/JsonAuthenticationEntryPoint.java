@@ -1,6 +1,7 @@
 package dev.ruancmm.gerenciador_tarefas.auth;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.time.LocalDateTime;
 
 import org.springframework.http.MediaType;
@@ -18,9 +19,11 @@ import tools.jackson.databind.json.JsonMapper;
 public class JsonAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final JsonMapper jsonMapper;
+    private final Clock clock;
 
-    public JsonAuthenticationEntryPoint(JsonMapper jsonMapper) {
+    public JsonAuthenticationEntryPoint(JsonMapper jsonMapper, Clock clock) {
         this.jsonMapper = jsonMapper;
+        this.clock = clock;
     }
 
     @Override
@@ -34,7 +37,7 @@ public class JsonAuthenticationEntryPoint implements AuthenticationEntryPoint {
         jsonMapper.writeValue(
             response.getOutputStream(), 
             new ErrorResponse(
-                LocalDateTime.now(), 401, "Missing, invalid or expired token"
+                LocalDateTime.now(clock), 401, "Missing, invalid or expired token"
             )
         );
     }

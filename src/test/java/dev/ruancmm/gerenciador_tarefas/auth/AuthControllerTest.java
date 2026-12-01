@@ -19,13 +19,14 @@ import dev.ruancmm.gerenciador_tarefas.auth.dto.request.RefreshTokenRequest;
 import dev.ruancmm.gerenciador_tarefas.auth.dto.response.TokenResponse;
 import dev.ruancmm.gerenciador_tarefas.auth.exception.AccountAlreadyActivateException;
 import dev.ruancmm.gerenciador_tarefas.auth.exception.AccountDisabledException;
+import dev.ruancmm.gerenciador_tarefas.config.FixedTimeConfig;
 import dev.ruancmm.gerenciador_tarefas.core.config.SecurityConfig;
 import dev.ruancmm.gerenciador_tarefas.core.exception.AuthenticationException;
 import dev.ruancmm.gerenciador_tarefas.users.UserRepository;
 import dev.ruancmm.gerenciador_tarefas.users.dto.request.UserCreateRequest;
 import dev.ruancmm.gerenciador_tarefas.users.dto.response.UserResponse;
 
-@Import({SecurityConfig.class, JsonAuthenticationEntryPoint.class})
+@Import({SecurityConfig.class, JsonAuthenticationEntryPoint.class, FixedTimeConfig.class})
 @WebMvcTest(AuthController.class)
 public class AuthControllerTest {
 

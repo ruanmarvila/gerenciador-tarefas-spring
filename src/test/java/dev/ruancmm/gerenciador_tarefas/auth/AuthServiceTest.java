@@ -7,12 +7,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Optional;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -58,8 +61,22 @@ public class AuthServiceTest {
     @Mock
     private RefreshTokenService refreshTokenService;
 
-    @InjectMocks
+    Clock clock = Clock.fixed(Instant.parse("2026-11-04T12:00:00Z"), ZoneOffset.UTC);
+
     private AuthService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new AuthService(
+            authenticationManager, 
+            userRepository, 
+            userService, 
+            passwordEncoder, 
+            jwtUtil, 
+            refreshTokenService, 
+            clock
+        );
+    }
 
     @Test
     void shouldDelegateRegisterToUserService() {
@@ -145,7 +162,7 @@ public class AuthServiceTest {
         when(passwordEncoder.matches(password, user.getPassword()))
             .thenReturn(true);
 
-        user.setDeletedAt(LocalDateTime.now().minusDays(10));
+        user.setDeletedAt(LocalDateTime.now(clock).minusDays(10));
 
         assertThrows(
             AccountDisabledException.class,
@@ -168,7 +185,7 @@ public class AuthServiceTest {
         when(passwordEncoder.matches(password, user.getPassword()))
             .thenReturn(true);
 
-        user.setDeletedAt(LocalDateTime.now().minusDays(31));
+        user.setDeletedAt(LocalDateTime.now(clock).minusDays(31));
 
         assertThrows(
             AuthenticationException.class,
@@ -218,7 +235,7 @@ public class AuthServiceTest {
         when(passwordEncoder.matches(password, user.getPassword()))
             .thenReturn(true);
         
-        user.setDeletedAt(LocalDateTime.now().minusDays(21));
+        user.setDeletedAt(LocalDateTime.now(clock).minusDays(21));
         user.setId(1L);
 
         when(jwtUtil.generateAccessToken(user.getId()))
@@ -296,7 +313,7 @@ public class AuthServiceTest {
         when(passwordEncoder.matches(password, user.getPassword()))
             .thenReturn(true);
         
-        user.setDeletedAt(LocalDateTime.now().minusDays(31));
+        user.setDeletedAt(LocalDateTime.now(clock).minusDays(31));
         user.setId(1L);
 
         assertThrows(

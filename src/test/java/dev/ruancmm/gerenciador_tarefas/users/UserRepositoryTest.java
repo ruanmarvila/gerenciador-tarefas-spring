@@ -13,13 +13,15 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
 
+import dev.ruancmm.gerenciador_tarefas.config.FixedTimeConfig;
 import dev.ruancmm.gerenciador_tarefas.config.PostgresContainerConfig;
 import dev.ruancmm.gerenciador_tarefas.core.config.JpaAuditingConfig;
+import dev.ruancmm.gerenciador_tarefas.support.MutableClock;
 import jakarta.persistence.EntityManager;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({PostgresContainerConfig.class, JpaAuditingConfig.class})
+@Import({PostgresContainerConfig.class, JpaAuditingConfig.class, FixedTimeConfig.class})
 public class UserRepositoryTest {
 
     @Autowired
@@ -28,10 +30,13 @@ public class UserRepositoryTest {
     @Autowired
     private EntityManager em;
 
+    @Autowired
+    private MutableClock clock;
+
     @Test
     void shouldReturnTrueWhenEmailExists() {
         saveUser("exist@test.com", null);
-        saveUser("deleted@test.com", LocalDateTime.now());
+        saveUser("deleted@test.com", LocalDateTime.now(clock));
         em.flush();
         em.clear();
 
@@ -44,7 +49,7 @@ public class UserRepositoryTest {
 
     @Test
     void shouldFindUserIncludingDeleted() {
-        saveUser("test@test.com", LocalDateTime.now());
+        saveUser("test@test.com", LocalDateTime.now(clock));
         em.flush();
         em.clear();
 
@@ -64,13 +69,13 @@ public class UserRepositoryTest {
 
     @Test
     void shouldDeleteOnlyAccountsPastTheRecoveryWindow() {
-        saveUser("expired@test.com", LocalDateTime.now().minusDays(31));
-        saveUser("recent@test.com", LocalDateTime.now().minusDays(5));
+        saveUser("expired@test.com", LocalDateTime.now(clock).minusDays(31));
+        saveUser("recent@test.com", LocalDateTime.now(clock).minusDays(5));
         saveUser("active@test.com", null);
         em.flush();
         em.clear();
 
-        int result = repository.deleteExpired(LocalDateTime.now().minusDays(30));
+        int result = repository.deleteExpired(LocalDateTime.now(clock).minusDays(30));
 
         assertEquals(1, result);
         assertEquals(0, countByEmail("expired@test.com"));

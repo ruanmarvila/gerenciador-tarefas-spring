@@ -1,5 +1,6 @@
 package dev.ruancmm.gerenciador_tarefas.users;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,15 +23,18 @@ public class UserService {
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshService;
+    private final Clock clock;
 
     public UserService(
         UserRepository repository, 
         PasswordEncoder passwordEncoder, 
-        RefreshTokenService refreshService
+        RefreshTokenService refreshService,
+        Clock clock
     ) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.refreshService = refreshService;
+        this.clock = clock;
     }
 
     public UserResponse create(UserCreateRequest request) {
@@ -82,7 +86,7 @@ public class UserService {
 
     @Transactional
     int purgeExpiredAccounts() {
-        LocalDateTime limit = LocalDateTime.now().minusDays(30);
+        LocalDateTime limit = LocalDateTime.now(clock).minusDays(30);
         return repository.deleteExpired(limit);
     }
 }

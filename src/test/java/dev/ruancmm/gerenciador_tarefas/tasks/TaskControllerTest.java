@@ -30,6 +30,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import dev.ruancmm.gerenciador_tarefas.auth.JsonAuthenticationEntryPoint;
 import dev.ruancmm.gerenciador_tarefas.auth.JwtUtil;
+import dev.ruancmm.gerenciador_tarefas.config.FixedTimeConfig;
 import dev.ruancmm.gerenciador_tarefas.core.config.SecurityConfig;
 import dev.ruancmm.gerenciador_tarefas.tasks.dto.request.TaskCreateRequest;
 import dev.ruancmm.gerenciador_tarefas.tasks.dto.request.TaskUpdateRequest;
@@ -39,7 +40,7 @@ import dev.ruancmm.gerenciador_tarefas.tasks.exception.TaskNotFoundException;
 import dev.ruancmm.gerenciador_tarefas.users.User;
 import dev.ruancmm.gerenciador_tarefas.users.UserRepository;
 
-@Import({SecurityConfig.class, JsonAuthenticationEntryPoint.class})
+@Import({SecurityConfig.class, JsonAuthenticationEntryPoint.class, FixedTimeConfig.class})
 @WebMvcTest(TaskController.class)
 public class TaskControllerTest {
 

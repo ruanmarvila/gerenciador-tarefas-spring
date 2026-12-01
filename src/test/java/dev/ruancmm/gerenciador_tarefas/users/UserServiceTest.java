@@ -1,6 +1,9 @@
 package dev.ruancmm.gerenciador_tarefas.users;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -9,9 +12,9 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,8 +40,14 @@ public class UserServiceTest {
     @Mock
     private RefreshTokenService refreshService;
 
-    @InjectMocks
+    Clock clock = Clock.fixed(Instant.parse("2026-11-04T12:00:00Z"), ZoneOffset.UTC);
+
     private UserService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new UserService(repository, passwordEncoder, refreshService, clock);
+    }
 
     @Test
     void shouldCreateUser() {
