@@ -121,12 +121,12 @@ Each domain owns its own Controller, Service, Repository, entities, DTOs and exc
 - **Database-level `ON DELETE CASCADE`, no JPA cascade.** Soft-deleting an account is an `UPDATE`, so tasks stay untouched and restoring is trivial. Only the final purge, a real `DELETE`, cascades to tasks and refresh tokens.
 - **Scheduled cleanup per table.** Accounts (30-day recovery window), expired refresh tokens and trashed tasks each have a job, so nothing grows unbounded.
 - **Indexes chosen by measurement.** On 100k tasks (200 users, 500 tasks each), `idx_tasks_user_id` cut the task listing from 43 ms to 0.3 ms and the cascade of an account purge from about 124 ms to about 7 ms. A composite index `(user_id, created_at DESC)` and a partial index on `deleted_at` were measured and rejected: no meaningful gain at this scale for the former, and a once-a-day job for the latter.
-- **`LocalDateTime` everywhere.**, with an injected `Clock` so time-dependent logic is testable. Trade-off: no time zone information, acceptable for a single-region deployment.
+- **`LocalDateTime` everywhere,** with an injected `Clock` so time-dependent logic is testable. Trade-off: no time zone information, acceptable for a single-region deployment.
 - **References by id.** `RefreshToken` stores `userId` instead of a `@ManyToOne`, since it is never navigated to `User`.
 
 ### API
  
-- **Pagination.** with `Pageable` and `PagedModel` (stable JSON contract) on both task listings. Filters go through JPA `Specification` and exist only on `GET /tasks`. The page size is capped by `spring.data.web.pageable.max-page-size`, so a client cannot request an arbitrarily large page. Ownership is enforced in every query.
+- **Pagination** with `Pageable` and `PagedModel` (stable JSON contract) on both task listings. Filters go through JPA `Specification` and exist only on `GET /tasks`. The page size is capped by `spring.data.web.pageable.max-page-size`, so a client cannot request an arbitrarily large page. Ownership is enforced in every query.
 
 ---
 
@@ -398,7 +398,7 @@ POST /auth/logout
 - [x] CI/CD pipeline (build and test on every push)
 - [x] Deploy (short-lived, to get the experience of leaving localhost)
 
-### 4. Next steps
+### 4. Extras
 - [x] Scheduled cleanup of accounts past the recovery window (`@Scheduled`)
 - [x] Integration tests against PostgreSQL with Testcontainers (native queries and Flyway migrations)
 - [x] Refresh token rotation with reuse detection and logout

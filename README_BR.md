@@ -399,7 +399,7 @@ POST /auth/logout
 - [x] CI/CD pipeline
 - [x] Deploy (vida curta, para obter experiência e sair do localhost)
 
-### 4. Próximos passos
+### 4. Extras
 - [x] Limpeza agendada de contas que ultrapassaram a janela de recuperação (`@Scheduled`)
 - [x] Testes de integração com PostgreSQL via Testcontainers (queries nativas e migrations do Flyway)
 - [x] Rotação de *refresh token* com detecção de reuso e logout
